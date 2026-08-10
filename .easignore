@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+.git/
+*.log
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# .env is intentionally included because the current file contains only the
+# public API URL/fingerprint and empty optional placeholders. Store any future
+# secret values in EAS environment variables instead of this file.
