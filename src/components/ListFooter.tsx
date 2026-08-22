@@ -15,17 +15,19 @@ export function ListFooter({
   if (!hasMore && !loading) return <View className="h-4" />;
   return (
     <Pressable
-      className="my-3 min-h-12 items-center justify-center rounded-control border border-brand-200 bg-brand-50"
+      style={{ flex: 1 }}
       disabled={loading}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t('next')}
       accessibilityState={{ disabled: loading, busy: loading }}>
-      {loading ? (
-        <ActivityIndicator color="#2D7EC5" />
-      ) : (
-        <Text className="font-alexandria-semibold text-[12px] text-accent">{t('next')}</Text>
-      )}
+      <View className="my-3 min-h-12 items-center justify-center rounded-control border border-brand-200 bg-brand-50">
+        {loading ? (
+          <ActivityIndicator />
+        ) : (
+          <Text className="font-alexandria-semibold text-[12px] text-accent">{t('next')}</Text>
+        )}
+      </View>
     </Pressable>
   );
 }

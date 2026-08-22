@@ -7,17 +7,18 @@ module.exports = {
     extend: {
       colors: {
         brand: {
+          DEFAULT: '#1780B0',
           50: 'rgb(var(--color-brand-50) / <alpha-value>)',
           100: 'rgb(var(--color-brand-100) / <alpha-value>)',
           200: 'rgb(var(--color-brand-200) / <alpha-value>)',
-          300: '#7DE0FF',
-          400: '#56C7FF',
-          500: '#3FAEE5',
-          600: '#2D7EC5',
-          700: '#2366A2',
-          800: '#163E68',
-          900: '#0D2A45',
-          950: '#030814'
+          300: '#7EC8E6',
+          400: '#4BAFD4',
+          500: '#2B96C4',
+          600: '#1780B0',
+          700: '#0F6A96',
+          800: '#0A4A73',
+          900: '#06315B',
+          950: '#03101C'
         },
         clinical: {
           50: 'rgb(var(--color-clinical-50) / <alpha-value>)',

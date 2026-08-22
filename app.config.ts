@@ -3,6 +3,7 @@ import { isIP } from "node:net";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
 const API_CERT_SHA1 = process.env.EXPO_PUBLIC_API_CERT_SHA1?.trim();
+const EAS_PROJECT_ID = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
 const IS_PRODUCTION = process.env.EAS_BUILD_PROFILE === "production";
 const ALLOW_LOCAL_HTTP =
   !IS_PRODUCTION && Boolean(API_URL?.startsWith("http://"));
@@ -105,7 +106,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       : {}),
     adaptiveIcon: {
       foregroundImage: "./assets/images/adaptive-icon.png",
-      backgroundColor: "#F8FBFF",
+      backgroundColor: "#F4F8FB",
     },
     permissions: ["CAMERA", "POST_NOTIFICATIONS"],
     blockedPermissions: [
@@ -125,6 +126,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
           useDayNightTheme: true,
+        },
+        ios: {
+          networkInspector: false,
         },
       },
     ],
@@ -148,13 +152,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#2D7EC5",
+        color: "#1780B0",
       },
     ],
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#F8FBFF",
+        backgroundColor: "#F4F8FB",
         image: "./assets/images/splash.png",
         imageWidth: 160,
       },
@@ -166,8 +170,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: true,
   },
   extra: {
-    eas: {
-      projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? "",
-    },
+    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });

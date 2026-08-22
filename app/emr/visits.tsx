@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, Screen, StatusBadge, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -38,11 +38,11 @@ export default function VisitsScreen() {
                   </View>
                   <View className="mt-3 flex-row items-center gap-4 border-t border-line pt-3">
                     <View className="flex-row items-center gap-1.5">
-                      <Ionicons name="calendar-outline" size={14} color="#71889D" />
+                      <AppIcon name="calendar" size={14} muted />
                       <Text className="font-alexandria text-[12px] text-ink-secondary">{formatDate(visit.visitDate)}</Text>
                     </View>
                     <View className="flex-1 flex-row items-center gap-1.5">
-                      <Ionicons name="location-outline" size={14} color="#71889D" />
+                      <AppIcon name="mapPin" size={14} muted />
                       <Text className="flex-1 font-alexandria text-[12px] text-ink-secondary" numberOfLines={1}>{visit.branchName}</Text>
                     </View>
                   </View>

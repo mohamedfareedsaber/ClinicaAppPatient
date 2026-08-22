@@ -1,12 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as Calendar from "expo-calendar";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 
 import { bookingService, catalogService } from "@/api/services";
+import { useAppFeedback } from "@/components/AppFeedback";
+import { AppIcon } from "@/components/AppIcon";
 import {
   AppHeader,
   InitialAvatar,
@@ -17,7 +18,7 @@ import {
   Surface,
 } from "@/components/ui";
 import { useI18n } from "@/i18n";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime, parseCalendarDateTime } from "@/lib/format";
 import { queryClient } from "@/lib/query";
 import { useBookingStore } from "@/store/booking";
 
@@ -25,8 +26,8 @@ export default function ReservationDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const reservationId = Number(id);
   const { t } = useI18n();
+  const feedback = useAppFeedback();
   const [openedAt] = useState(Date.now);
-  const [actionError, setActionError] = useState<string | null>(null);
   const startReschedule = useBookingStore((state) => state.startReschedule);
   const query = useQuery({
     queryKey: ["reservation", reservationId],
@@ -36,23 +37,29 @@ export default function ReservationDetailsScreen() {
   const cancel = useMutation({
     mutationFn: () =>
       bookingService.cancel(reservationId, t("cancelledByPatient")),
-    onMutate: () => setActionError(null),
     onSuccess: async () => {
       await Promise.all([
         query.refetch(),
         queryClient.invalidateQueries({ queryKey: ["reservations"] }),
       ]);
+      feedback.success(t("cancelled"));
     },
     onError: (error) =>
-      setActionError(error instanceof Error ? error.message : t("error")),
+      feedback.error(
+        t("error"),
+        error instanceof Error ? error.message : t("error"),
+      ),
   });
 
   const reservation = query.data;
+  const visitEndAt =
+    reservation &&
+    parseCalendarDateTime(reservation.visitDate, reservation.toTime)?.getTime();
   const actionable = Boolean(
     reservation &&
     [1, 2].includes(reservation.status) &&
-    new Date(`${reservation.visitDate}T${reservation.toTime}`).getTime() >
-      openedAt,
+    visitEndAt !== undefined &&
+    visitEndAt > openedAt,
   );
 
   const openDirections = () => {
@@ -72,20 +79,28 @@ export default function ReservationDetailsScreen() {
     const permission = await Calendar.requestCalendarPermissionsAsync();
     if (!permission.granted) return;
     const calendar = await Calendar.getDefaultCalendarAsync();
+    const startDate = parseCalendarDateTime(
+      reservation.visitDate,
+      reservation.fromTime,
+    );
+    const endDate = parseCalendarDateTime(
+      reservation.visitDate,
+      reservation.toTime,
+    );
+    if (!startDate || !endDate) return;
     await Calendar.createEventAsync(calendar.id, {
       title: t("appointmentWith", { doctor: reservation.doctorName }),
       location: reservation.branchAddress || reservation.branchName,
-      startDate: new Date(`${reservation.visitDate}T${reservation.fromTime}`),
-      endDate: new Date(`${reservation.visitDate}T${reservation.toTime}`),
+      startDate,
+      endDate,
       notes: reservation.reservationCode,
       alarms: [{ relativeOffset: -60 }],
     });
-    Alert.alert(t("calendarAdded"), t("calendarAddedBody"));
+    feedback.success(t("calendarAdded"), t("calendarAddedBody"));
   };
 
   const reschedule = async () => {
     if (!reservation) return;
-    setActionError(null);
     try {
       const doctor = await catalogService.doctor(reservation.doctorId);
       const branch = doctor.branches.find(
@@ -95,7 +110,10 @@ export default function ReservationDetailsScreen() {
       startReschedule(reservation.id, doctor, branch);
       router.push("/booking/slot");
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : t("error"));
+      feedback.error(
+        t("error"),
+        error instanceof Error ? error.message : t("error"),
+      );
     }
   };
 
@@ -142,22 +160,14 @@ export default function ReservationDetailsScreen() {
                 <View className="my-4 h-px bg-line" />
                 <View className="gap-3">
                   <View className="flex-row items-center gap-3">
-                    <Ionicons
-                      name="calendar-outline"
-                      size={19}
-                      color="#2D7EC5"
-                    />
+                    <AppIcon name="calendar" size={19} />
                     <Text className="font-alexandria-medium text-[12px] text-ink-primary">
                       {formatDate(reservation.visitDate)} ·{" "}
                       {formatTime(reservation.fromTime)}
                     </Text>
                   </View>
                   <View className="flex-row items-start gap-3">
-                    <Ionicons
-                      name="location-outline"
-                      size={19}
-                      color="#2D7EC5"
-                    />
+                    <AppIcon name="mapPin" size={19} />
                     <View className="flex-1">
                       <Text className="font-alexandria-medium text-[12px] text-ink-primary">
                         {reservation.branchName}
@@ -170,7 +180,7 @@ export default function ReservationDetailsScreen() {
                     </View>
                   </View>
                   <View className="flex-row items-center gap-3">
-                    <Ionicons name="ticket-outline" size={19} color="#2D7EC5" />
+                    <AppIcon name="ticket" size={19} />
                     <Text className="font-alexandria-medium text-[12px] text-accent">
                       {reservation.reservationCode}
                     </Text>
@@ -205,20 +215,12 @@ export default function ReservationDetailsScreen() {
             ) : null}
 
             {reservation.cancellationReason ? (
-              <Surface className="border-red-100 bg-red-50">
+              <Surface className="border-danger-100 bg-danger-50">
                 <Text className="font-alexandria-semibold text-[12px] text-danger">
                   {t("cancellationReason")}
                 </Text>
                 <Text className="mt-1 font-alexandria text-[11px] text-ink-secondary">
                   {reservation.cancellationReason}
-                </Text>
-              </Surface>
-            ) : null}
-
-            {actionError ? (
-              <Surface className="border-red-100 bg-red-50">
-                <Text className="font-alexandria-medium text-[11px] leading-5 text-danger">
-                  {actionError}
                 </Text>
               </Surface>
             ) : null}
@@ -240,14 +242,17 @@ export default function ReservationDetailsScreen() {
                     className="flex-1"
                     loading={cancel.isPending}
                     onPress={() =>
-                      Alert.alert(t("cancel"), t("cancelReservationQuestion"), [
-                        { text: t("back"), style: "cancel" },
-                        {
-                          text: t("cancel"),
-                          style: "destructive",
-                          onPress: () => cancel.mutate(),
-                        },
-                      ])
+                      void feedback
+                        .confirm({
+                          title: t("cancel"),
+                          message: t("cancelReservationQuestion"),
+                          confirmLabel: t("cancel"),
+                          cancelLabel: t("back"),
+                          destructive: true,
+                        })
+                        .then((ok) => {
+                          if (ok) cancel.mutate();
+                        })
                     }
                   />
                 ) : null}

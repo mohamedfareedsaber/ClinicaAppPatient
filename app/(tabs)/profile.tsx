@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -6,7 +5,8 @@ import { Text, View } from 'react-native';
 
 import { ApiError } from '@/api/errors';
 import { profileService } from '@/api/services';
-import { AppHeader, FormField, IconButton, InitialAvatar, PrimaryButton, Screen, StateView, Surface } from '@/components/ui';
+import { AppIcon } from "@/components/AppIcon";
+import { AppHeader, ClinicHero, FormField, IconButton, InitialAvatar, PrimaryButton, Screen, StateView, Surface } from '@/components/ui';
 import { developmentToolsEnabled } from '@/config/development';
 import { useI18n } from '@/i18n';
 import { formatDate, localizedName } from '@/lib/format';
@@ -64,33 +64,32 @@ export default function ProfileScreen() {
         title={t('profile')}
         subtitle={t('patientPortal')}
         back={false}
-        right={<IconButton icon="settings-outline" label={t('settings')} variant="ghost" onPress={() => router.push('/settings')} />}
+        right={<IconButton icon="settings" label={t('settings')} onPress={() => router.push('/settings')} />}
       />
-      <StateView loading={query.isLoading && !profile} error={query.error} onRetry={() => void query.refetch()}>
-        <View className="gap-3">
-          <Surface className="relative overflow-hidden border-brand-900 bg-brand-900">
-            <View className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[24px] border-white/5" />
+      <StateView loading={query.isLoading && !profile} error={query.error && !profile ? query.error : undefined} onRetry={() => void query.refetch()}>
+        <View className="gap-4">
+          <ClinicHero>
             <View className="flex-row items-center gap-3">
-              <InitialAvatar name={displayName} size={58} />
+              <InitialAvatar name={displayName} size={62} />
               <View className="flex-1">
-                <Text className="font-alexandria-bold text-[17px] text-white">{displayName}</Text>
-                <Text className="mt-1 font-alexandria text-[11px] text-white/65">{profile?.tenantName}</Text>
+                <Text className="font-alexandria-bold text-[18px] text-white">{displayName}</Text>
+                <Text className="mt-1 font-alexandria text-[12px] text-white/75">{profile?.tenantName}</Text>
               </View>
             </View>
-          </Surface>
+          </ClinicHero>
 
-          <Surface className="gap-3.5">
+          <Surface className="gap-3 p-4">
             {[
               [t('birthDate'), formatDate(profile?.birthDate)],
               [t('gender'), profile?.genderName ?? '—'],
               [t('nationality'), profile?.nationalityName ?? '—']
             ].map(([label, value], index) => (
               <View key={label}>
-                <View className="flex-row items-center justify-between">
-                  <Text className="font-alexandria text-[11px] text-ink-secondary">{label}</Text>
-                  <Text className="font-alexandria-medium text-[12px] text-ink-primary">{value}</Text>
+                <View className="flex-row items-center justify-between py-1">
+                  <Text className="font-alexandria-medium text-[13px] text-ink-secondary">{label}</Text>
+                  <Text className="font-alexandria-bold text-[14px] text-ink-primary">{value}</Text>
                 </View>
-                {index < 2 ? <View className="mt-3 h-px bg-line" /> : null}
+                {index < 2 ? <View className="mt-2.5 h-px bg-line/50" /> : null}
               </View>
             ))}
           </Surface>
@@ -104,7 +103,7 @@ export default function ProfileScreen() {
               setMobile(value);
             }}
             keyboardType="phone-pad"
-            icon="call-outline"
+            icon="phone"
             error={fieldErrors.mobileNumber}
             maxLength={11}
           />
@@ -116,13 +115,13 @@ export default function ProfileScreen() {
               setEmail(value);
             }}
             keyboardType="email-address"
-            icon="mail-outline"
+            icon="mail"
             autoCapitalize="none"
             error={fieldErrors.email}
           />
-          <Surface className="flex-row items-center gap-3 p-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-50">
-              <Ionicons name="location-outline" size={21} color="#2D7EC5" />
+          <Surface className="flex-row items-center gap-3 p-3.5">
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
+              <AppIcon name="mapPin" size={21} />
             </View>
             <View className="flex-1">
               <Text className="font-alexandria text-[12px] text-ink-secondary">{t('city')}</Text>
@@ -144,8 +143,8 @@ export default function ProfileScreen() {
                 accessibilityLabel={t('apiRequests')}
                 onPress={() => router.push('/developer/api-requests' as never)}>
                 <View className="flex-row items-center gap-3">
-                  <View className="h-11 w-11 items-center justify-center rounded-[16px] bg-brand-900">
-                    <Ionicons name="git-network-outline" size={22} color="#7DE0FF" />
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
+                    <AppIcon name="gitBranch" size={22} />
                   </View>
                   <View className="flex-1">
                     <Text className="font-alexandria-semibold text-[12px] text-ink-primary">
@@ -155,11 +154,7 @@ export default function ProfileScreen() {
                       {t('developerToolsBody')}
                     </Text>
                   </View>
-                  <Ionicons
-                    name={rtl ? 'chevron-back' : 'chevron-forward'}
-                    size={18}
-                    color="#2D7EC5"
-                  />
+                  <AppIcon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} />
                 </View>
               </Surface>
             </View>

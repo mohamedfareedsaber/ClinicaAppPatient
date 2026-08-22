@@ -36,6 +36,7 @@ const productionFiles = [
   "src/lib/query.ts",
   "src/lib/patient-code.ts",
   "src/lib/push.ts",
+  "src/lib/ssl-pinning.ts",
   "src/store/session.ts",
   ...serviceFiles,
 ];
@@ -147,9 +148,15 @@ assert(
 );
 assert(
   dotEnv.includes(
-    "EXPO_PUBLIC_API_CERT_SHA1=B134D5332E46B3820435393612BAEBAB44161FF0",
+    "EXPO_PUBLIC_API_CERT_SHA1=4634DC6EB3A73CD2024935D9FC4EFA26DE08A488",
   ),
   ".env is missing the configured API certificate fingerprint",
+);
+assert(
+  dotEnv.includes(
+    "EXPO_PUBLIC_API_SSL_PUBLIC_KEY_HASHES=0U/G8eSvQM7zx3DB4mNXV0ll/MkylGPI6nUox0ciWBA=",
+  ),
+  ".env is missing the configured SSL public key hash",
 );
 assert(
   appConfig.includes("process.env.EXPO_PUBLIC_API_CERT_SHA1") &&
@@ -245,11 +252,15 @@ assert(
 assert(login.includes("restartCamera"), "Camera restart flow is missing");
 assert(
   login.includes("developmentToolsEnabled"),
-  "Manual patient-code login is not development-gated",
+  "Development rate-limit reset is not gated",
 );
 assert(
-  login.includes("manualCode"),
-  "Development patient-code login is missing",
+  !login.includes("manualCode"),
+  "Patient-code login must be removed from the login screen",
+);
+assert(
+  login.includes("scanQr"),
+  "QR scan action is missing",
 );
 assert(
   !read("app/(auth)/_layout.tsx").includes("<Stack.Screen"),

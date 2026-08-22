@@ -102,7 +102,7 @@ export async function enablePushNotifications(): Promise<PushActivationResult> {
       name: 'تحديثات الملف الطبي | Medical record updates',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 180, 80, 180],
-      lightColor: '#2D7EC5'
+      lightColor: '#1780B0'
     });
   }
 

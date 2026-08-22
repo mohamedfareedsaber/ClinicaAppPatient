@@ -1,10 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { catalogService } from '@/api/services';
-import { AppHeader, BookingStepper, InitialAvatar, PrimaryButton, Screen, StateView, Surface } from '@/components/ui';
+import { AppIcon } from "@/components/AppIcon";
+import { AppHeader, BookingStepper, ClinicHero, InitialAvatar, PrimaryButton, Screen, StateView } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { localizedName } from '@/lib/format';
 import { useBookingStore } from '@/store/booking';
@@ -30,18 +30,18 @@ export default function DoctorBranchScreen() {
       <BookingStepper step={2} />
       <StateView loading={query.isLoading && !doctor} error={query.error} onRetry={() => void query.refetch()}>
         <View className="gap-3">
-          <Surface className="overflow-hidden border-brand-900 bg-brand-900 p-4">
+          <ClinicHero>
             <View className="flex-row items-center gap-3">
               <InitialAvatar name={doctorName} size={48} />
               <View className="flex-1">
                 <Text className="font-alexandria-bold text-[15px] text-white">{doctorName}</Text>
                 <Text className="mt-1 font-alexandria text-[11px] text-white/65">{doctor?.specialtyName}</Text>
               </View>
-              <View className="h-10 w-10 items-center justify-center rounded-[15px] bg-white/10">
-                <Ionicons name="git-branch-outline" size={20} color="#FFFFFF" />
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-white/10">
+                <AppIcon name="gitBranch" size={20} color="#FFFFFF" />
               </View>
             </View>
-          </Surface>
+          </ClinicHero>
 
           {query.data?.about ? (
             <Text className="px-1 font-alexandria text-[11px] leading-6 text-ink-secondary">{query.data.about}</Text>
@@ -57,12 +57,13 @@ export default function DoctorBranchScreen() {
                 onPress={() => setBranch(item)}
                 accessibilityRole="radio"
                 accessibilityLabel={item.branchName}
-                accessibilityState={{ checked: selected }}
-                className={`relative min-h-[128px] overflow-hidden rounded-card border bg-surface p-4 ${selected ? 'border-2 border-brand-600' : 'border-line'}`}>
+                accessibilityState={{ checked: selected }}>
+                <View
+                  className={`relative min-h-[128px] overflow-hidden rounded-card border bg-surface p-4 ${selected ? 'border-2 border-brand-600' : 'border-line'}`}>
                 <View className={`absolute bottom-0 top-0 w-1.5 ${selected ? 'bg-brand-600' : 'bg-transparent'}`} />
                 <View className="flex-row items-start gap-3">
-                  <View className={`h-12 w-12 items-center justify-center rounded-[18px] ${selected ? 'bg-brand-900' : 'bg-brand-50'}`}>
-                    <Ionicons name="business-outline" size={23} color={selected ? '#FFFFFF' : '#2D7EC5'} />
+                  <View className={`h-12 w-12 items-center justify-center rounded-full ${selected ? 'bg-brand-50' : 'bg-muted'}`}>
+                    <AppIcon name="building" size={23} />
                   </View>
                   <View className="flex-1 gap-1.5">
                     <Text className="font-alexandria-semibold text-[14px] text-ink-primary">{item.branchName}</Text>
@@ -74,9 +75,10 @@ export default function DoctorBranchScreen() {
                       </View>
                     ) : null}
                   </View>
-                  <View className={`h-7 w-7 items-center justify-center rounded-[10px] border ${selected ? 'border-brand-600 bg-brand-600' : 'border-line bg-surface'}`}>
-                    {selected ? <Ionicons name="checkmark" size={15} color="#FFFFFF" /> : null}
+                  <View className={`h-7 w-7 items-center justify-center rounded-full border ${selected ? 'border-brand-600 bg-brand-600' : 'border-line bg-surface'}`}>
+                    {selected ? <AppIcon name="check" size={15} color="#FFFFFF" /> : null}
                   </View>
+                </View>
                 </View>
               </Pressable>
             );

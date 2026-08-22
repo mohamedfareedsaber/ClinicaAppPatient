@@ -14,12 +14,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ApiError, errorCodes } from '@/api/errors';
 import { authService } from '@/api/services';
+import { AppFeedbackProvider } from '@/components/AppFeedback';
+import { BrandLoader } from '@/components/BrandLoader';
 import { useI18n } from '@/i18n';
 import type { NotificationRouteData } from '@/lib/notificationNavigation';
 import { openNotificationDestination } from '@/lib/notificationNavigation';
 import { enablePushNotifications, subscribeToNotificationEvents } from '@/lib/push';
 import { queryClient, queryPersistOptions } from '@/lib/query';
 import { getStoredDeviceId, useSessionStore } from '@/store/session';
+import { useDoctorSessionStore } from '@/store/doctor-session';
 import { useRuntimeStore } from '@/store/runtime';
 import { useAppTheme } from '@/theme';
 
@@ -38,6 +41,8 @@ function RootLayout() {
   const segments = useSegments();
   const bootstrapped = useRef(false);
   const hydrated = useSessionStore((state) => state.hydrated);
+  const doctorHydrated = useDoctorSessionStore((state) => state.hydrated);
+  const doctorProfile = useDoctorSessionStore((state) => state.profile);
   const accessToken = useSessionStore((state) => state.accessToken);
   const identityConfirmationPending = useSessionStore(
     (state) => state.identityConfirmationPending
@@ -57,7 +62,10 @@ function RootLayout() {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
     void (async () => {
-      await useSessionStore.getState().hydrate();
+      await Promise.all([
+        useSessionStore.getState().hydrate(),
+        useDoctorSessionStore.getState().hydrate()
+      ]);
       const state = useSessionStore.getState();
       const expired = state.expiresAt ? new Date(state.expiresAt).getTime() <= Date.now() + 30_000 : true;
       if ((!state.accessToken || expired) && (await getStoredDeviceId())) {
@@ -86,14 +94,16 @@ function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || (!fontsLoaded && !fontError)) return;
+    if (!hydrated || !doctorHydrated) return;
     void SplashScreen.hideAsync();
-  }, [fontError, fontsLoaded, hydrated]);
+  }, [doctorHydrated, fontError, fontsLoaded, hydrated]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !doctorHydrated) return;
     const rootSegment = String(segments[0] ?? '');
     const inAuth = rootSegment === '(auth)';
+    const inDoctorArea = rootSegment === '(doctor-tabs)' || rootSegment === 'doctor';
+    const inDoctorLogin = segments.some((segment) => segment === 'doctor-login');
     const inIdentityConfirmation = rootSegment === 'identity-confirm';
     const inUpdateRequired = rootSegment === 'update-required';
     const inMaintenance = rootSegment === 'maintenance';
@@ -106,7 +116,15 @@ function RootLayout() {
       return;
     }
     if (inUpdateRequired || inMaintenance) {
-      router.replace(accessToken ? '/(tabs)' : '/(auth)');
+      router.replace(doctorProfile ? ('/(doctor-tabs)' as never) : accessToken ? '/(tabs)' : '/(auth)');
+      return;
+    }
+    if (doctorProfile) {
+      if (inAuth && !inDoctorLogin) {
+        router.replace('/(doctor-tabs)' as never);
+      } else if (!inDoctorArea && !inAuth) {
+        router.replace('/(doctor-tabs)' as never);
+      }
       return;
     }
     if (!accessToken && !inAuth) {
@@ -124,7 +142,16 @@ function RootLayout() {
     ) {
       router.replace('/(tabs)');
     }
-  }, [accessToken, hydrated, identityConfirmationPending, maintenanceRetryAfter, minimumAppVersion, segments]);
+  }, [
+    accessToken,
+    doctorHydrated,
+    doctorProfile,
+    hydrated,
+    identityConfirmationPending,
+    maintenanceRetryAfter,
+    minimumAppVersion,
+    segments
+  ]);
 
   useEffect(() => {
     if (!accessToken || identityConfirmationPending) return;
@@ -165,7 +192,13 @@ function RootLayout() {
     void SystemUI.setBackgroundColorAsync(theme.colors.canvas);
   }, [theme.colors.canvas]);
 
-  if (!hydrated || (!fontsLoaded && !fontError)) return null;
+  if (!hydrated || !doctorHydrated || (!fontsLoaded && !fontError)) {
+    return (
+      <View className="flex-1 bg-canvas" style={theme.variables}>
+        <BrandLoader message={undefined} />
+      </View>
+    );
+  }
 
   return (
     <View
@@ -177,6 +210,7 @@ function RootLayout() {
             client={queryClient}
             persistOptions={queryPersistOptions}>
             <StatusBar style={theme.dark ? 'light' : 'dark'} />
+            <AppFeedbackProvider>
             <Stack
               screenOptions={{
                 headerShown: false,
@@ -185,6 +219,8 @@ function RootLayout() {
               <Stack.Screen name="index" />
               <Stack.Screen name="(auth)" />
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="(doctor-tabs)" />
+              <Stack.Screen name="doctor" />
               <Stack.Screen name="identity-confirm" />
               <Stack.Screen name="update-required" options={{ gestureEnabled: false }} />
               <Stack.Screen name="maintenance" options={{ gestureEnabled: false }} />
@@ -198,6 +234,7 @@ function RootLayout() {
               <Stack.Screen name="result-preview" />
               <Stack.Screen name="emr" />
             </Stack>
+            </AppFeedbackProvider>
           </PersistQueryClientProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

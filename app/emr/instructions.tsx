@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, Screen, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -25,7 +25,7 @@ export default function InstructionsScreen() {
               onPress={() => router.push(`/emr/request/${item.id}`)}>
               <View className="flex-row items-start gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
-                  <Ionicons name="document-text-outline" size={22} color="#2D7EC5" />
+                  <AppIcon name="file" size={22} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-semibold text-[13px] text-ink-primary">
@@ -42,7 +42,7 @@ export default function InstructionsScreen() {
                     </Text>
                   ) : null}
                 </View>
-                <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color="#8096AA" />
+                <AppIcon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} muted />
               </View>
             </Surface>
         )}

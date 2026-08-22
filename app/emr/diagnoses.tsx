@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon } from "@/components/AppIcon";
 import { AppHeader, Screen, StatusBadge, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -21,7 +21,7 @@ export default function DiagnosesScreen() {
             <Surface className="p-3">
               <View className="flex-row items-start gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-clinical-50">
-                  <Ionicons name="shield-checkmark-outline" size={22} color="#16876F" />
+                  <AppIcon name="shield" size={22} tone="success" />
                 </View>
                 <View className="flex-1">
                   <View className="flex-row items-start justify-between gap-2">

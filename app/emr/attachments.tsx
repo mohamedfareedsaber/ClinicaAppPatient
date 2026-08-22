@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, PrimaryButton, Screen, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -47,7 +47,7 @@ export default function AttachmentsScreen() {
             <Surface>
               <View className="flex-row items-center gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
-                  <Ionicons name="attach-outline" size={22} color="#2D7EC5" />
+                  <AppIcon name="attach" size={22} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-semibold text-[12px] text-ink-primary">{item.name}</Text>
@@ -58,7 +58,7 @@ export default function AttachmentsScreen() {
               </View>
               {item.files.map((file) => (
                 <View key={file.id} className="mt-3 flex-row items-center gap-2 rounded-control bg-elevated p-2.5">
-                  <Ionicons name="document-outline" size={19} color="#2D7EC5" />
+                  <AppIcon name="file" size={19} />
                   <View className="flex-1">
                     <Text className="font-alexandria-medium text-[12px] text-ink-primary" numberOfLines={1}>{file.fileName}</Text>
                     <Text className="mt-0.5 font-alexandria text-[11px] text-ink-secondary">{fileSize(file.sizeBytes)}</Text>

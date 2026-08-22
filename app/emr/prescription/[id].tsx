@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
+import { AppIcon } from "@/components/AppIcon";
 import { AppHeader, Screen, StateView, Surface } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { formatDate } from '@/lib/format';
@@ -26,7 +26,7 @@ export default function PrescriptionDetailsScreen() {
             <Surface className="border-clinical-100 bg-clinical-50">
               <View className="flex-row items-center gap-3">
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-surface">
-                  <Ionicons name="medical-outline" size={24} color="#16876F" />
+                  <AppIcon name="pill" size={24} tone="success" />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-bold text-[15px] text-ink-primary">{query.data.doctorName}</Text>

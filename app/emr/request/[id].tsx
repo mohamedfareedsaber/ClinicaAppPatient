@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, PrimaryButton, Screen, StateView, StatusBadge, Surface, TimelineStep } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { fileSize, formatDate } from '@/lib/format';
@@ -29,7 +29,7 @@ export default function RequestDetailsScreen() {
             <Surface className="border-brand-200">
               <View className="flex-row items-center gap-3">
                 <View className="h-12 w-12 items-center justify-center rounded-full bg-brand-50">
-                  <Ionicons name="flask-outline" size={24} color="#2D7EC5" />
+                  <AppIcon name="flask" size={24} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-bold text-[15px] text-ink-primary">{query.data.typeName}</Text>
@@ -51,7 +51,7 @@ export default function RequestDetailsScreen() {
                   <Surface key={result.id} className="p-3">
                     <View className="flex-row items-center gap-3">
                       <View className="h-12 w-10 items-center justify-center rounded-[10px] border border-brand-100 bg-brand-50">
-                        <Ionicons name="document-outline" size={22} color="#2D7EC5" />
+                        <AppIcon name="file" size={22} />
                       </View>
                       <View className="flex-1">
                         <Text className="font-alexandria-semibold text-[12px] text-ink-primary" numberOfLines={1}>{result.fileName}</Text>
@@ -73,7 +73,7 @@ export default function RequestDetailsScreen() {
             {query.data.canUploadResult ? (
               <PrimaryButton
                 title={t('uploadResult')}
-                icon="cloud-upload-outline"
+                icon="upload"
                 onPress={() => router.push({ pathname: '/upload-result', params: { requestId } })}
               />
             ) : null}

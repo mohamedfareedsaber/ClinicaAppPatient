@@ -1,17 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { catalogService } from '@/api/services';
+import { AppIcon } from "@/components/AppIcon";
 import { AppHeader, BookingStepper, InitialAvatar, PrimaryButton, Screen, SectionHeading, StateView, Surface } from '@/components/ui';
 import { useI18n } from '@/i18n';
-import { dateRange30Days, formatDay, formatTime, localizedName } from '@/lib/format';
+import { todayClinicDate } from '@/lib/clinicTime';
+import { formatDay, formatTime, localizedName } from '@/lib/format';
 import { useBookingStore } from '@/store/booking';
+import { useAppTheme } from '@/theme';
 
 export default function SlotScreen() {
   const { t, language, rtl } = useI18n();
+  const theme = useAppTheme();
   const doctor = useBookingStore((state) => state.doctor);
   const branch = useBookingStore((state) => state.branch);
   const selectedDate = useBookingStore((state) => state.date);
@@ -20,12 +23,20 @@ export default function SlotScreen() {
   const clearDate = useBookingStore((state) => state.clearDate);
   const setSlot = useBookingStore((state) => state.setSlot);
   const [page, setPage] = useState(0);
-  const range = useMemo(() => dateRange30Days(), []);
+  const todayKey = todayClinicDate();
 
   const days = useQuery({
-    queryKey: ['available-days', doctor?.id, branch?.branchId, range.from, range.to],
-    queryFn: () => catalogService.availableDays(doctor!.id, branch!.branchId, range.from, range.to),
-    enabled: Boolean(doctor && branch)
+    queryKey: ['available-days', doctor?.id, branch?.branchId, todayKey],
+    queryFn: () =>
+      catalogService.availableDaysForBooking(
+        doctor!.id,
+        branch!.branchId,
+        branch!.workingDays,
+      ),
+    enabled: Boolean(doctor && branch),
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always'
   });
   const availableDays = useMemo(
     () =>
@@ -88,30 +99,32 @@ export default function SlotScreen() {
         <View className="gap-4">
           <View className="flex-row items-center justify-between">
             <Pressable
-              className={`h-11 w-11 items-center justify-center rounded-[16px] ${page > 0 ? 'bg-brand-900' : 'bg-elevated'}`}
               disabled={page === 0}
               accessibilityRole="button"
               accessibilityLabel={t('back')}
               accessibilityState={{ disabled: page === 0 }}
               onPress={() => setPage((value) => Math.max(0, value - 1))}>
-              <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={19} color={page > 0 ? '#FFFFFF' : '#C3CDD8'} />
+              <View className={`h-11 w-11 items-center justify-center rounded-full ${page > 0 ? 'bg-brand-50' : 'bg-elevated'}`}>
+                <AppIcon name={rtl ? 'chevronRight' : 'chevronLeft'} size={19} color={page > 0 ? theme.colors.brand : theme.colors.iconMuted} />
+              </View>
             </Pressable>
             <View>
               <Text className="text-center font-alexandria-semibold text-[14px] text-ink-primary">{t('chooseAvailableDay')}</Text>
               <Text className="mt-1 text-center font-alexandria text-[12px] text-ink-secondary">{t('tenDaysAtATime')}</Text>
             </View>
             <Pressable
-              className={`h-11 w-11 items-center justify-center rounded-[16px] ${page < maxPage ? 'bg-brand-900' : 'bg-elevated'}`}
               disabled={page >= maxPage}
               accessibilityRole="button"
               accessibilityLabel={t('next')}
               accessibilityState={{ disabled: page >= maxPage }}
               onPress={() => setPage((value) => Math.min(maxPage, value + 1))}>
-              <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={19} color={page < maxPage ? '#FFFFFF' : '#C3CDD8'} />
+              <View className={`h-11 w-11 items-center justify-center rounded-full ${page < maxPage ? 'bg-brand-50' : 'bg-elevated'}`}>
+                <AppIcon name={rtl ? 'chevronLeft' : 'chevronRight'} size={19} color={page < maxPage ? theme.colors.brand : theme.colors.iconMuted} />
+              </View>
             </Pressable>
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
             {visibleDays.map((day) => {
               const label = formatDay(day.date);
               const selected = selectedDate === day.date;
@@ -121,17 +134,19 @@ export default function SlotScreen() {
                   accessibilityRole="radio"
                   accessibilityLabel={`${label.weekday} ${label.day} ${label.month}`}
                   accessibilityState={{ checked: selected }}
-                  onPress={() => setDate(day.date)}
-                  className={`h-[112px] w-[84px] items-center justify-center rounded-[22px] border ${
-                    selected
-                      ? 'border-brand-600 bg-brand-600'
-                      : 'border-line bg-surface'
-                  }`}>
-                  <Text className={`font-alexandria-medium text-[11px] ${selected ? 'text-white/80' : 'text-ink-muted'}`}>{label.weekday}</Text>
-                  <Text className={`my-2 font-alexandria-bold text-[25px] ${selected ? 'text-white' : 'text-ink-primary'}`}>{label.day}</Text>
-                  <Text className={`px-1 text-center font-alexandria text-[9px] leading-4 ${selected ? 'text-white/80' : 'text-ink-muted'}`}>
-                    {t('availableCount', { count: day.availableSlots })}
-                  </Text>
+                  onPress={() => setDate(day.date)}>
+                  <View
+                    className={`h-[118px] w-[88px] items-center justify-center rounded-[24px] border ${
+                      selected
+                        ? 'border-brand-600 bg-brand-600 shadow-md shadow-brand-600/30'
+                        : 'border-line/70 bg-surface'
+                    }`}>
+                    <Text className={`font-alexandria-medium text-[11px] ${selected ? 'text-white/80' : 'text-ink-muted'}`}>{label.weekday}</Text>
+                    <Text className={`my-1.5 font-alexandria-bold text-[26px] ${selected ? 'text-white' : 'text-ink-primary'}`}>{label.day}</Text>
+                    <Text className={`px-1 text-center font-alexandria-semibold text-[9px] leading-4 ${selected ? 'text-white/90' : 'text-accent'}`}>
+                      {t('availableCount', { count: day.availableSlots })}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
@@ -159,22 +174,25 @@ export default function SlotScreen() {
                           disabled: !slot.isAvailable
                         }}
                         onPress={() => setSlot(slot)}
-                        className={`min-h-[72px] w-[48%] flex-grow rounded-[20px] border px-3.5 py-3 ${
-                          selected
-                            ? 'border-brand-600 bg-brand-600'
-                            : slot.isAvailable
-                              ? 'border-line bg-surface'
-                              : 'border-line bg-elevated'
-                        }`}>
-                        <View className="flex-row items-center justify-between">
-                          <Text className={`font-alexandria-bold text-[15px] ${selected ? 'text-white' : slot.isAvailable ? 'text-ink-primary' : 'text-ink-muted'}`}>
-                            {formatTime(slot.fromTime)}
+                        style={{ width: '48%', flexGrow: 1 }}>
+                        <View
+                          className={`min-h-[74px] rounded-[22px] border px-4 py-3 ${
+                            selected
+                              ? 'border-brand-600 bg-brand-600 shadow-md shadow-brand-600/25'
+                              : slot.isAvailable
+                                ? 'border-line/70 bg-surface'
+                                : 'border-line bg-elevated opacity-50'
+                          }`}>
+                          <View className="flex-row items-center justify-between">
+                            <Text className={`font-alexandria-bold text-[15px] ${selected ? 'text-white' : slot.isAvailable ? 'text-ink-primary' : 'text-ink-muted'}`}>
+                              {formatTime(slot.fromTime)}
+                            </Text>
+                            {selected ? <AppIcon name="checkCircle" size={18} color="#FFFFFF" /> : null}
+                          </View>
+                          <Text className={`mt-1.5 font-alexandria-medium text-[10px] ${selected ? 'text-white/80' : 'text-ink-muted'}`}>
+                            {slot.isAvailable ? t('available') : slot.unavailableReason || t('booked')}
                           </Text>
-                          {selected ? <Ionicons name="checkmark-circle" size={17} color="#FFFFFF" /> : null}
                         </View>
-                        <Text className={`mt-1.5 font-alexandria text-[10px] ${selected ? 'text-white/80' : 'text-ink-muted'}`}>
-                          {slot.isAvailable ? t('available') : slot.unavailableReason || t('booked')}
-                        </Text>
                       </Pressable>
                     );
                   })}

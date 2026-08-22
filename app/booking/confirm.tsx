@@ -1,18 +1,21 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ApiError, errorCodes } from '@/api/errors';
 import { bookingService } from '@/api/services';
+import { useAppFeedback } from '@/components/AppFeedback';
+import { AppIcon } from "@/components/AppIcon";
 import { AppHeader, BookingStepper, FormField, InitialAvatar, PrimaryButton, Screen, Surface } from '@/components/ui';
 import { useI18n } from '@/i18n';
+import { apiMessage } from '@/lib/apiMessage';
 import { formatDate, formatTime, localizedName } from '@/lib/format';
 import { queryClient } from '@/lib/query';
 import { useBookingStore } from '@/store/booking';
 
 export default function ConfirmBookingScreen() {
   const { t, language } = useI18n();
+  const feedback = useAppFeedback();
   const booking = useBookingStore();
   const mutation = useMutation({
     mutationFn: () => {
@@ -32,6 +35,7 @@ export default function ConfirmBookingScreen() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] });
       booking.reset();
+      feedback.success(t('bookingSuccess'));
       router.replace('/(tabs)/reservations');
     },
     onError: async (error) => {
@@ -39,9 +43,11 @@ export default function ConfirmBookingScreen() {
         await queryClient.invalidateQueries({
           queryKey: ['slots', booking.doctor?.id, booking.branch?.branchId, booking.date]
         });
-        Alert.alert(t('slotGone'), error.message);
+        feedback.warning(t('slotGone'), error.message);
         router.replace('/booking/slot');
+        return;
       }
+      feedback.error(t('error'), apiMessage(error, t));
     }
   });
 
@@ -69,13 +75,13 @@ export default function ConfirmBookingScreen() {
             <View className="my-4 h-px bg-line" />
             <View className="gap-3">
               <View className="flex-row items-center gap-3">
-                <Ionicons name="calendar-outline" size={20} color="#2D7EC5" />
+                <AppIcon name="calendar" size={20} />
                 <Text className="font-alexandria-medium text-[12px] text-ink-primary">
                   {formatDate(booking.date)} · {formatTime(booking.slot.fromTime)}
                 </Text>
               </View>
               <View className="flex-row items-center gap-3">
-                <Ionicons name="location-outline" size={20} color="#2D7EC5" />
+                <AppIcon name="mapPin" size={20} />
                 <Text className="font-alexandria-medium text-[12px] text-ink-primary">{booking.branch.branchName}</Text>
               </View>
             </View>
@@ -90,13 +96,6 @@ export default function ConfirmBookingScreen() {
           numberOfLines={4}
           className="min-h-[96px]"
         />
-        {mutation.error ? (
-          <Surface className="border-red-100 bg-red-50">
-            <Text className="font-alexandria-medium text-[12px] leading-5 text-danger">
-              {mutation.error.message}
-            </Text>
-          </Surface>
-        ) : null}
         <PrimaryButton
           title={t('confirmBooking')}
           loading={mutation.isPending}

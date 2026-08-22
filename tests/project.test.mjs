@@ -199,8 +199,9 @@ test("QR parsing accepts clinic payload variants with no patient-number length l
   assert.match(login, /onMountError/);
   assert.match(login, /restartCamera/);
   assert.match(login, /developmentToolsEnabled/);
-  assert.match(login, /manualCode/);
-  assert.match(login, /loginWithPatientCode/);
+  assert.doesNotMatch(login, /manualCode/);
+  assert.doesNotMatch(login, /loginWithPatientCode/);
+  assert.match(login, /scanQr/);
   assert.match(development, /__DEV__ && !env\.isProduction/);
 });
 
@@ -260,7 +261,11 @@ test("all application data uses the real API transport", () => {
   );
   assert.equal(
     dotEnv.EXPO_PUBLIC_API_CERT_SHA1,
-    "B134D5332E46B3820435393612BAEBAB44161FF0",
+    "4634DC6EB3A73CD2024935D9FC4EFA26DE08A488",
+  );
+  assert.equal(
+    dotEnv.EXPO_PUBLIC_API_SSL_PUBLIC_KEY_HASHES,
+    "0U/G8eSvQM7zx3DB4mNXV0ll/MkylGPI6nUox0ciWBA=",
   );
   assert.equal("EXPO_PUBLIC_API_PREFIX" in dotEnv, false);
   for (const key of [
@@ -315,15 +320,16 @@ test("the Android native client pins the configured Clinica host and certificate
   assert.match(config, /process\.env\.EXPO_PUBLIC_API_CERT_SHA1/);
   assert.match(config, /\.\/plugins\/withClinicaPinnedSsl/);
   assert.match(config, /host: parsedApiUrl\.hostname/);
+  assert.match(config, /networkInspector: false/);
   assert.equal(normalizeFingerprint("B1:34-D5 33"), "B134D533");
   assert.deepEqual(
     validateOptions({
       host: "196.218.246.250",
-      certificateSha1: "B134D5332E46B3820435393612BAEBAB44161FF0",
+      certificateSha1: "4634DC6EB3A73CD2024935D9FC4EFA26DE08A488",
     }),
     {
       host: "196.218.246.250",
-      certificateSha1: "B134D5332E46B3820435393612BAEBAB44161FF0",
+      certificateSha1: "4634DC6EB3A73CD2024935D9FC4EFA26DE08A488",
     },
   );
   assert.throws(
@@ -338,7 +344,7 @@ test("the Android native client pins the configured Clinica host and certificate
   const kotlin = createKotlinSource(
     "com.ma3n.clinic",
     "196.218.246.250",
-    "B134D5332E46B3820435393612BAEBAB44161FF0",
+    "4634DC6EB3A73CD2024935D9FC4EFA26DE08A488",
   );
   assert.match(kotlin, /object ClinicaPinnedSsl/);
   assert.match(kotlin, /API_HOST = "196\.218\.246\.250"/);
@@ -398,7 +404,8 @@ test("the API client sends contract headers and protects authless endpoints", ()
 test("notification actions handle failures and reviewed results route safely", () => {
   const screen = read("app/notifications.tsx");
   const navigation = read("src/lib/notificationNavigation.ts");
-  assert.match(screen, /setActionError/);
+  assert.match(screen, /feedback\.error/);
+  assert.match(screen, /apiMessage/);
   assert.match(screen, /catch \(error\)/);
   assert.match(navigation, /result_reviewed/);
   assert.match(navigation, /\(tabs\)\/emr/);
@@ -441,6 +448,33 @@ test("result upload lets React Native create the multipart boundary and waits fo
   assert.match(upload, /setProgress\(1\)/);
 });
 
+test("booking availability range respects the 60-day clinic API limit", () => {
+  const format = read("src/lib/format.ts");
+  const slot = read("app/booking/slot.tsx");
+  const catalog = read("src/api/services/catalog.ts");
+  const clinicTime = read("src/lib/clinicTime.ts");
+  const bookingDays = read("src/lib/bookingDays.ts");
+  const client = read("src/api/client.ts");
+  assert.match(format, /localCalendarDate/);
+  assert.match(format, /parseCalendarDate/);
+  assert.match(format, /parseApiDate/);
+  assert.match(format, /bookingAnchorDate/);
+  assert.match(clinicTime, /Africa\/Cairo/);
+  assert.match(clinicTime, /syncClinicDateFromHttpDate/);
+  assert.match(client, /syncClinicDateFromHttpDate/);
+  assert.match(format, /AVAILABILITY_QUERY_DAYS = 30/);
+  assert.match(format, /BOOKING_MAX_RANGE_DAYS = 60/);
+  assert.match(format, /bookingAvailabilityRange/);
+  assert.doesNotMatch(format, /toISOString\(\)\.slice\(0, 10\)/);
+  assert.match(catalog, /availableDaysForBooking/);
+  assert.match(catalog, /availableDaysFromSchedule/);
+  assert.match(bookingDays, /availableDaysFromSchedule/);
+  assert.match(slot, /availableDaysForBooking/);
+  assert.match(slot, /branch!\.workingDays/);
+  assert.match(slot, /todayClinicDate/);
+  assert.match(slot, /refetchOnMount: 'always'/);
+});
+
 test("booking shows available days only and paged clinical lists always refetch", () => {
   const slot = read("app/booking/slot.tsx");
   const paged = read("src/hooks/usePagedQuery.ts");
@@ -471,6 +505,15 @@ test("medical report WebView removes active and remote content", () => {
   assert.match(report, /script\|style\|iframe\|object\|embed/);
   assert.match(report, /data:image/);
   assert.match(report, /javaScriptEnabled=\{false\}/);
+});
+
+test("interactive components avoid NativeWind className on Pressable", () => {
+  const ui = read("src/components/ui.tsx");
+  const tabBar = read("src/components/BottomTabBar.tsx");
+  assert.doesNotMatch(ui, /<Pressable[^>]*className=/);
+  assert.doesNotMatch(tabBar, /<Pressable[^>]*className=/);
+  assert.match(ui, /StyleSheet\.create/);
+  assert.match(ui, /containerStyle/);
 });
 
 test("production requires the complete patient API URL directly from .env", () => {

@@ -1,8 +1,8 @@
-import { Ionicons } from "@expo/vector-icons";
 import { Redirect } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
+import { AppIcon } from "@/components/AppIcon";
 import { AppHeader, IconButton, Screen, Surface } from "@/components/ui";
 import { developmentToolsEnabled } from "@/config/development";
 import { env } from "@/config/env";
@@ -47,7 +47,7 @@ export default function ApiRequestsScreen() {
         subtitle={t("developmentOnly")}
         right={
           <IconButton
-            icon="trash-outline"
+            icon="trash"
             label={t("clearApiRequests")}
             variant="ghost"
             onPress={clear}
@@ -59,7 +59,7 @@ export default function ApiRequestsScreen() {
         <View className="absolute -right-10 -top-14 h-32 w-32 rounded-full border-[18px] border-white/5" />
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-[16px] bg-white/10">
-            <Ionicons name="pulse-outline" size={23} color="#7DE0FF" />
+            <AppIcon name="activity" size={23} color="#1780B0" />
           </View>
           <View className="flex-1">
             <Text className="font-alexandria-semibold text-[13px] text-white">
@@ -92,21 +92,22 @@ export default function ApiRequestsScreen() {
               key={item.value}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              className={`min-h-11 flex-1 items-center justify-center rounded-[14px] border px-1 ${
-                selected
-                  ? "border-brand-600 bg-brand-600"
-                  : "border-line bg-surface"
-              }`}
               onPress={() => setFilter(item.value)}
-            >
-              <Text
-                numberOfLines={1}
-                className={`font-alexandria-medium text-[10px] ${
-                  selected ? "text-white" : "text-ink-secondary"
-                }`}
-              >
-                {item.label}
-              </Text>
+              style={{ flex: 1 }}>
+              <View
+                className={`min-h-11 items-center justify-center rounded-[14px] border px-1 ${
+                  selected
+                    ? "border-brand-600 bg-brand-600"
+                    : "border-line bg-surface"
+                }`}>
+                <Text
+                  numberOfLines={1}
+                  className={`font-alexandria-medium text-[10px] ${
+                    selected ? "text-white" : "text-ink-secondary"
+                  }`}>
+                  {item.label}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
@@ -131,11 +132,7 @@ export default function ApiRequestsScreen() {
         ListEmptyComponent={
           <View className="flex-1 items-center justify-center px-8 py-16">
             <View className="h-16 w-16 items-center justify-center rounded-[22px] bg-brand-50">
-              <Ionicons
-                name="git-network-outline"
-                size={30}
-                color={theme.colors.brand}
-              />
+              <AppIcon name="gitBranch" size={30} color={theme.colors.brand} />
             </View>
             <Text className="mt-4 text-center font-alexandria-semibold text-[14px] text-ink-primary">
               {t("noApiRequests")}
@@ -164,21 +161,22 @@ function RequestRow({
   onPress: () => void;
 }) {
   const { t, language } = useI18n();
+  const theme = useAppTheme();
   const tone = {
     pending: {
-      background: "bg-amber-50",
-      text: "text-amber-700",
-      icon: "time-outline" as const,
+      background: "bg-warning-50",
+      text: "text-warning-700",
+      icon: "clock" as const,
     },
     success: {
       background: "bg-clinical-50",
       text: "text-clinical-700",
-      icon: "checkmark-circle-outline" as const,
+      icon: "checkCircle" as const,
     },
     error: {
-      background: "bg-red-50",
+      background: "bg-danger-50",
       text: "text-danger",
-      icon: "alert-circle-outline" as const,
+      icon: "alert" as const,
     },
   }[item.state];
   const stateLabel =
@@ -219,11 +217,7 @@ function RequestRow({
           </Text>
           <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-1">
             <View className="flex-row items-center gap-1">
-              <Ionicons
-                name={tone.icon}
-                size={14}
-                color={item.state === "error" ? "#E25568" : brandColor}
-              />
+              <AppIcon name={tone.icon} size={14} color={item.state === "error" ? theme.colors.danger : brandColor} />
               <Text
                 className={`font-alexandria-medium text-[9px] ${tone.text}`}
               >
@@ -245,10 +239,8 @@ function RequestRow({
             </Text>
           </View>
         </View>
-        <Ionicons
-          name={
-            expanded ? "chevron-up" : rtl ? "chevron-back" : "chevron-forward"
-          }
+        <AppIcon
+          name={expanded ? "chevronUp" : rtl ? "chevronLeft" : "chevronRight"}
           size={17}
           color={brandColor}
         />

@@ -16,9 +16,11 @@ import { ApiError, errorCodes } from "@/api/errors";
 import type { ApiEnvelope, AuthSession } from "@/api/types";
 import { buildApiUrl } from "@/api/url";
 import { env } from "@/config/env";
+import { syncClinicDateFromHttpDate } from "@/lib/clinicTime";
 import { beginApiRequest, finishApiRequest } from "@/store/api-debug";
 import { getOrCreateDeviceId, useSessionStore } from "@/store/session";
 import { useRuntimeStore } from "@/store/runtime";
+import { sslPinningReady } from "@/lib/ssl-pinning";
 
 const appVersion = Constants.expoConfig?.version ?? "1.0.0";
 
@@ -47,8 +49,13 @@ function isAuthlessEndpoint(url?: string): boolean {
   return url === endpoints.bindDevice || url === endpoints.openSession;
 }
 
-function unwrap<T>(response: { data: ApiEnvelope<T>; status?: number }): T {
+function unwrap<T>(response: { data: ApiEnvelope<T>; status?: number; config?: { method?: string; url?: string } }): T {
   if (!response.data.ok || response.data.data === null) {
+    if (__DEV__) {
+      console.warn(
+        `[API] ${response.config?.method?.toUpperCase() ?? "GET"} ${response.config?.url ?? "?"} → ${response.data.error?.code ?? "UNKNOWN_ERROR"}: ${response.data.error?.message ?? "Unknown API error"}`,
+      );
+    }
     throw new ApiError(
       response.data.error?.code ?? "UNKNOWN_ERROR",
       response.data.error?.message ?? "Unknown API error",
@@ -106,6 +113,7 @@ async function renewSession(): Promise<string> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
+    await sslPinningReady;
     const deviceId = await getOrCreateDeviceId();
     const debugId = beginApiRequest({
       method: "POST",
@@ -155,6 +163,7 @@ async function renewSession(): Promise<string> {
 }
 
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  await sslPinningReady;
   const token = useSessionStore.getState().accessToken;
   const deviceId = await getOrCreateDeviceId();
   const headers = AxiosHeaders.from(config.headers);
@@ -176,6 +185,9 @@ api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
 
 api.interceptors.response.use(
   (response) => {
+    syncClinicDateFromHttpDate(
+      String(response.headers["date"] ?? response.headers["Date"] ?? ""),
+    );
     finishApiRequest((response.config as DebuggableRequestConfig)._apiDebugId, {
       state: "success",
       status: response.status,
@@ -197,6 +209,10 @@ api.interceptors.response.use(
 
     enforceMinimumVersion(error.response?.headers);
 
+    syncClinicDateFromHttpDate(
+      String(error.response?.headers?.["date"] ?? error.response?.headers?.["Date"] ?? ""),
+    );
+
     if (
       error.response?.status === 401 &&
       config &&
@@ -214,8 +230,8 @@ api.interceptors.response.use(
           throw new ApiError(
             renewError.code === "ECONNABORTED" ? "TIMEOUT" : "NETWORK_ERROR",
             renewError.code === "ECONNABORTED"
-              ? "Request timed out"
-              : "Network connection failed",
+              ? "Request timed out. Check your connection and try again."
+              : "Could not reach the clinic server. Check your internet connection and try again.",
           );
         }
         await useSessionStore.getState().clearSession();
@@ -227,11 +243,17 @@ api.interceptors.response.use(
     }
 
     if (error.code === "ECONNABORTED") {
-      throw new ApiError("TIMEOUT", "Request timed out");
+      throw new ApiError(
+        "TIMEOUT",
+        "Request timed out. Check your connection and try again.",
+      );
     }
 
     if (!error.response) {
-      throw new ApiError("NETWORK_ERROR", "Network connection failed");
+      throw new ApiError(
+        "NETWORK_ERROR",
+        "Could not reach the clinic server. Check your internet connection and try again.",
+      );
     }
 
     const body = error.response.data;
@@ -255,12 +277,21 @@ api.interceptors.response.use(
     if (body?.error?.code === "DEVICE_REVOKED") {
       await useSessionStore.getState().clearSession();
     }
+    if (__DEV__) {
+      console.warn(
+        `[API] ${config?.method?.toUpperCase() ?? "GET"} ${config?.url ?? "?"} → ${body?.error?.code ?? error.response.status}: ${body?.error?.message ?? "Request failed"}`,
+      );
+    }
     throw new ApiError(
       body?.error?.code ?? `HTTP_${error.response.status}`,
       body?.error?.message ?? "Request failed",
       error.response.status,
       body?.error?.fields ?? undefined,
-      retryAfter,
+      // Bind attempts are limited to 5 / 10 minutes on the backend.
+      body?.error?.code === errorCodes.tooManyAttempts ||
+        error.response.status === 429
+        ? (retryAfter ?? 600)
+        : retryAfter,
       String(error.response.headers["x-request-id"] ?? ""),
     );
   },
@@ -294,6 +325,21 @@ export const http = {
     requestWithGetRetry<T>({ ...config, method: "GET", url }),
   post: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
     unwrap(await api.post<ApiEnvelope<T>>(url, data, config)),
+  postCreated: async <T>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ) => {
+    const response = await api.post<ApiEnvelope<T>>(url, data, config);
+    if (response.status !== 201) {
+      throw new ApiError(
+        "INVALID_CREATE_RESPONSE",
+        `Expected HTTP 201 but received ${response.status}.`,
+        response.status,
+      );
+    }
+    return unwrap(response);
+  },
   put: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig) =>
     unwrap(await api.put<ApiEnvelope<T>>(url, data, config)),
   delete: async <T>(url: string, config?: AxiosRequestConfig) =>

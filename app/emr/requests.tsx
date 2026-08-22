@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, PrimaryButton, Screen, StatusBadge, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -27,7 +27,7 @@ export default function RequestsScreen() {
             <Surface className="p-3" onPress={() => router.push(`/emr/request/${item.id}`)}>
               <View className="flex-row items-start gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
-                  <Ionicons name={item.type === 1 ? 'flask-outline' : item.type === 2 ? 'scan-outline' : 'document-text-outline'} size={22} color="#2D7EC5" />
+                  <AppIcon name={item.type === 1 ? 'flask' : item.type === 2 ? 'scan' : 'file'} size={22} />
                 </View>
                 <View className="flex-1">
                   <View className="flex-row items-start justify-between gap-2">

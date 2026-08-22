@@ -46,7 +46,7 @@ export const clearPersistedCatalog = () =>
 export const queryPersistOptions = {
   persister: publicCatalogPersister,
   maxAge: 24 * 60 * 60_000,
-  buster: 'public-catalog-v1',
+  buster: 'public-catalog-v3',
   dehydrateOptions: {
     shouldDehydrateQuery: (query: { queryKey: readonly unknown[]; state: { status: string } }) =>
       query.state.status === 'success' &&

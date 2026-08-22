@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
 import { emrService } from '@/api/services';
 import { PagedFlatList } from '@/components/PagedFlatList';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, Screen, StatusBadge, Surface } from '@/components/ui';
 import { usePagedQuery } from '@/hooks/usePagedQuery';
 import { useI18n } from '@/i18n';
@@ -21,7 +21,7 @@ export default function FollowUpsScreen() {
             <Surface>
               <View className="flex-row items-start gap-3">
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-50">
-                  <Ionicons name="calendar-number-outline" size={22} color="#2D7EC5" />
+                  <AppIcon name="calendarClock" size={22} />
                 </View>
                 <View className="flex-1">
                   <View className="flex-row items-start justify-between gap-2">

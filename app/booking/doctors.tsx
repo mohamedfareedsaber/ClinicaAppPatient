@@ -1,10 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { catalogService } from '@/api/services';
+import { AppIcon } from "@/components/AppIcon";
 import type { Doctor } from '@/api/types';
 import { PagedFlatList } from '@/components/PagedFlatList';
 import {
@@ -57,7 +57,7 @@ export default function DoctorsScreen() {
         value={search}
         onChangeText={setSearch}
         placeholder={t('searchDoctor')}
-        icon="search-outline"
+        icon="search"
         autoCorrect={false}
       />
 
@@ -94,35 +94,33 @@ export default function DoctorsScreen() {
             accessibilityLabel={`${localizedName(doctor.nameAr, doctor.nameEn, language)}، ${doctor.specialtyName}`}
             accessibilityState={{ disabled: !doctor.hasAvailability }}
             disabled={!doctor.hasAvailability}
-            onPress={() => choose(doctor)}
-            className={`relative min-h-[112px] overflow-hidden rounded-card border bg-surface p-4 ${
-              doctor.hasAvailability ? 'border-line' : 'border-line bg-elevated opacity-60'
-            }`}>
-            <View className={`absolute bottom-0 top-0 w-1.5 ${doctor.hasAvailability ? 'bg-clinical-500' : 'bg-ink-muted'} ${rtl ? 'right-0' : 'left-0'}`} />
-            <View className="flex-row items-center gap-3">
-              <InitialAvatar name={localizedName(doctor.nameAr, doctor.nameEn, language)} size={56} />
+            onPress={() => choose(doctor)}>
+            <View
+              className={`relative min-h-[116px] overflow-hidden rounded-[26px] border bg-surface p-4 shadow-sm ${
+                doctor.hasAvailability ? 'border-line/60' : 'border-line bg-elevated opacity-60'
+              }`}>
+            <View className={`absolute bottom-0 top-0 w-2 ${doctor.hasAvailability ? 'bg-brand-600' : 'bg-ink-muted'} ${rtl ? 'right-0' : 'left-0'}`} />
+            <View className="flex-row items-center gap-3.5 pl-1.5">
+              <InitialAvatar name={localizedName(doctor.nameAr, doctor.nameEn, language)} size={58} />
               <View className="flex-1">
-                <Text className="font-alexandria-bold text-[15px] text-ink-primary" numberOfLines={1}>
+                <Text className="font-alexandria-bold text-[16px] text-ink-primary" numberOfLines={1}>
                   {localizedName(doctor.nameAr, doctor.nameEn, language)}
                 </Text>
-                <Text className="mt-1 font-alexandria text-[11px] text-ink-secondary" numberOfLines={1}>
+                <Text className="mt-1 font-alexandria-medium text-[11px] text-ink-secondary" numberOfLines={1}>
                   {doctor.specialtyName}
                   {doctor.degreeName ? ` · ${doctor.degreeName}` : ''}
                 </Text>
-                <View className="mt-3 flex-row items-center gap-2">
-                  <View className={`h-2 w-2 rounded-full ${doctor.hasAvailability ? 'bg-clinical-500' : 'bg-danger'}`} />
-                  <Text className={`font-alexandria-medium text-[10px] ${doctor.hasAvailability ? 'text-clinical-700' : 'text-danger'}`}>
+                <View className="mt-2.5 flex-row items-center gap-2">
+                  <View className={`h-2.5 w-2.5 rounded-full ${doctor.hasAvailability ? 'bg-clinical-500' : 'bg-danger'}`} />
+                  <Text className={`font-alexandria-semibold text-[10px] ${doctor.hasAvailability ? 'text-clinical-700' : 'text-danger'}`}>
                     {doctor.hasAvailability ? t('available') : t('unavailable')}
                   </Text>
                 </View>
               </View>
-              <View className={`h-11 w-11 items-center justify-center rounded-[16px] ${doctor.hasAvailability ? 'bg-brand-900' : 'bg-muted'}`}>
-                <Ionicons
-                  name={rtl ? 'arrow-back' : 'arrow-forward'}
-                  size={18}
-                  color={doctor.hasAvailability ? '#FFFFFF' : '#8096AA'}
-                />
+              <View className={`h-11 w-11 items-center justify-center rounded-full ${doctor.hasAvailability ? 'bg-brand-50 border border-brand-100' : 'bg-muted'}`}>
+                <AppIcon name={rtl ? 'arrowLeft' : 'arrowRight'} size={19} muted={!doctor.hasAvailability} />
               </View>
+            </View>
             </View>
           </Pressable>
         )}
@@ -145,13 +143,15 @@ function SpecialtyChip({
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      className={`min-h-11 justify-center rounded-[16px] border px-4 ${
-        selected ? 'border-brand-900 bg-brand-900' : 'border-line bg-surface'
-      }`}>
-      <Text className={`font-alexandria-semibold text-[10px] ${selected ? 'text-white' : 'text-ink-secondary'}`}>
-        {label}
-      </Text>
+      onPress={onPress}>
+      <View
+        className={`min-h-[40px] justify-center rounded-full border px-4 ${
+          selected ? 'border-brand bg-brand shadow-sm shadow-brand/30' : 'border-line/70 bg-surface'
+        }`}>
+        <Text className={`font-alexandria-bold text-[11px] ${selected ? 'text-white' : 'text-ink-secondary'}`}>
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }

@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandMark } from '@/components/BrandLoader';
 import { useI18n } from '@/i18n';
 import { useRuntimeStore } from '@/store/runtime';
 
@@ -13,10 +13,11 @@ export default function UpdateRequiredScreen() {
     <SafeAreaView className="flex-1 bg-canvas px-6" edges={['top', 'bottom']}>
       <View className="flex-1 items-center justify-center">
         <View className="absolute -right-28 -top-20 h-80 w-80 rounded-full bg-brand-100/55" />
-        <View className="h-24 w-24 items-center justify-center rounded-[32px] bg-brand-900">
-          <Ionicons name="cloud-download-outline" size={44} color="#FFFFFF" />
-        </View>
-        <Text className="mt-8 text-center font-alexandria-bold text-[25px] text-ink-primary">
+        <BrandMark size={96} radius={28} />
+        <Text className="mt-8 text-center font-alexandria-bold text-[18px] text-ink-primary">
+          {t('appName')}
+        </Text>
+        <Text className="mt-3 text-center font-alexandria-bold text-[25px] text-ink-primary">
           {t('updateRequired')}
         </Text>
         <Text className="mt-3 max-w-[330px] text-center font-alexandria text-[13px] leading-7 text-ink-secondary">

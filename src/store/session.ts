@@ -168,3 +168,10 @@ export async function getOrCreateDeviceId(): Promise<string> {
 export async function getStoredDeviceId(): Promise<string | null> {
   return SecureStore.getItemAsync(keys.deviceId);
 }
+
+/** Development helper: mint a fresh device identity after a rate-limit lock. */
+export async function resetDeviceId(): Promise<string> {
+  const created = Crypto.randomUUID();
+  await SecureStore.setItemAsync(keys.deviceId, created);
+  return created;
+}

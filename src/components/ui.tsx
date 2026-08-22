@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useNetInfo } from '@react-native-community/netinfo';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -9,21 +9,28 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
   type KeyboardTypeOptions,
   type ScrollViewProps,
-  type TextInputProps
+  type TextInputProps,
+  type ViewStyle
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError } from '@/api/errors';
+import { AppIcon, type AppIconName } from '@/components/AppIcon';
+import { BrandMark } from '@/components/BrandLoader';
 import { PersistentBottomNav } from '@/components/BottomTabBar';
+import { DoctorBottomTabBar } from '@/components/DoctorBottomTabBar';
 import { useI18n } from '@/i18n';
+import { apiMessage } from '@/lib/apiMessage';
 import { initials } from '@/lib/format';
+import { useDoctorSessionStore } from '@/store/doctor-session';
 import { useSessionStore } from '@/store/session';
-import { useAppTheme } from '@/theme';
+import { MA3N, useAppTheme } from '@/theme';
 
 export function Screen({
   children,
@@ -45,9 +52,13 @@ export function Screen({
   const identityConfirmationPending = useSessionStore(
     (state) => state.identityConfirmationPending
   );
-  const showBottomNav = Boolean(accessToken && !identityConfirmationPending);
+  const doctorProfile = useDoctorSessionStore((state) => state.profile);
+  const showDoctorBottomNav = Boolean(doctorProfile);
+  const showPatientBottomNav = Boolean(
+    accessToken && !identityConfirmationPending && !doctorProfile
+  );
   const content = (
-    <View className={`px-5 pb-8 ${scroll ? '' : 'flex-1'} ${contentClassName}`}>
+    <View className={`px-5 ${scroll ? 'pb-6' : 'flex-1 pb-3'} ${contentClassName}`}>
       <SignatureBackdrop />
       {children}
     </View>
@@ -78,7 +89,8 @@ export function Screen({
         content
       )}
       <ConnectivityBanner />
-      {showBottomNav ? <PersistentBottomNav /> : null}
+      {showDoctorBottomNav ? <DoctorBottomTabBar /> : null}
+      {showPatientBottomNav ? <PersistentBottomNav /> : null}
     </SafeAreaView>
   );
 }
@@ -95,9 +107,9 @@ export function ConnectivityBanner() {
   return (
     <View
       accessibilityRole="alert"
-      className="mx-4 mb-2 flex-row items-center justify-center gap-2 rounded-control border border-amber-200 bg-amber-50 px-3 py-2">
-      <Ionicons name="cloud-offline-outline" size={17} color={theme.colors.warning} />
-      <Text className="font-alexandria-medium text-[12px] text-amber-800">
+      className="mx-4 mb-2 flex-row items-center justify-center gap-2 rounded-control border border-warning-100 bg-warning-50 px-3 py-2">
+      <AppIcon name="cloudOff" size={17} color={theme.colors.warning} />
+      <Text className="font-alexandria-medium text-[12px] text-warning-800">
         {t('offline')}
       </Text>
     </View>
@@ -106,10 +118,36 @@ export function ConnectivityBanner() {
 
 export function SignatureBackdrop() {
   return (
-    <View pointerEvents="none" className="absolute -right-24 -top-32 h-72 w-72 rotate-12 rounded-bubble bg-brand-100/45">
-      <View className="absolute -bottom-8 left-2 h-36 w-36 rounded-full border-[22px] border-canvas/70" />
-      <View className="absolute bottom-14 right-14 h-5 w-5 rounded-full bg-clinical-300/70" />
+    <View pointerEvents="none" className="absolute inset-0 overflow-hidden">
+      <View className="absolute -right-32 -top-36 h-96 w-96 rounded-full bg-brand-100/40" />
+      <View className="absolute -left-28 top-64 h-72 w-72 rounded-full bg-clinical-100/30" />
     </View>
+  );
+}
+
+export function ClinicHero({
+  children,
+  className = '',
+  style
+}: PropsWithChildren<{ className?: string; style?: ViewStyle }>) {
+  const theme = useAppTheme();
+  return (
+    <LinearGradient
+      colors={
+        theme.dark
+          ? ['#0A84FF', '#0056B3', '#003A78']
+          : ['#007AFF', '#0056B3', '#004085']
+      }
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      className={`relative overflow-hidden rounded-[24px] p-5.5 shadow-md ${className}`}
+      style={style}>
+      <View
+        pointerEvents="none"
+        className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[20px] border-white/10"
+      />
+      {children}
+    </LinearGradient>
   );
 }
 
@@ -126,24 +164,32 @@ export function AppHeader({
 }) {
   const { rtl, t } = useI18n();
   return (
-    <View className="relative z-10 min-h-[78px] flex-row items-center justify-between pb-3 pt-2">
-      <View className="w-12">
-        {back ? (
+    <View className="relative z-10 min-h-[64px] flex-row items-center justify-between pb-3 pt-1">
+      {back ? (
+        <View className="w-11">
           <IconButton
-            icon={rtl ? 'arrow-forward' : 'arrow-back'}
+            icon={rtl ? 'arrowRight' : 'arrowLeft'}
             label={t('back')}
             onPress={() => router.back()}
-            variant="ghost"
+            variant="surface"
           />
-        ) : null}
-      </View>
-      <View className={`flex-1 px-2 ${rtl ? 'items-end' : 'items-start'}`}>
-        <Text className="font-alexandria-bold text-[22px] leading-8 text-ink-primary">{title}</Text>
+        </View>
+      ) : (
+        <BrandMark size={40} radius={12} />
+      )}
+      <View className={`flex-1 px-3 ${rtl ? 'items-end' : 'items-start'}`}>
+        <Text className="font-alexandria-bold text-[24px] leading-8 text-ink-primary" numberOfLines={1}>
+          {title}
+        </Text>
         {subtitle ? (
-          <Text className="mt-0.5 font-alexandria text-[11px] leading-5 text-ink-secondary">{subtitle}</Text>
+          <Text className="mt-0.5 font-alexandria-medium text-[12px] text-ink-secondary" numberOfLines={1}>
+            {subtitle}
+          </Text>
         ) : null}
       </View>
-      <View className="w-12 items-end">{right}</View>
+      <View className="min-w-11 items-end">
+        {right ?? (back ? <BrandMark size={34} radius={10} /> : null)}
+      </View>
     </View>
   );
 }
@@ -161,13 +207,13 @@ export function Surface({
   const theme = useAppTheme();
   const content = (
     <View
-      className={`rounded-card border border-line/80 bg-surface p-4.5 ${className}`}
+      className={`rounded-[22px] border border-line/60 bg-surface p-4.5 ${className}`}
       style={{
-        shadowColor: theme.dark ? '#000000' : '#163E68',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.045,
-        shadowRadius: 20,
-        elevation: 2
+        shadowColor: theme.dark ? '#000000' : '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: theme.dark ? 0.3 : 0.03,
+        shadowRadius: 8,
+        elevation: 1
       }}>
       {children}
     </View>
@@ -182,7 +228,7 @@ export function Surface({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}>
       {({ pressed }) => (
-        <Animated.View style={{ opacity: pressed ? 0.78 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }}>
+        <Animated.View style={{ opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }}>
           {content}
         </Animated.View>
       )}
@@ -197,32 +243,21 @@ export function PrimaryButton({
   loading,
   icon,
   variant = 'primary',
-  className = ''
+  containerStyle
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
   variant?: 'primary' | 'outline' | 'danger' | 'soft';
+  /** @deprecated Use containerStyle instead */
   className?: string;
+  containerStyle?: ViewStyle;
 }) {
   const theme = useAppTheme();
-  const disabledState = disabled || loading;
-  const palette = {
-    primary: disabledState
-      ? 'border-brand-100 bg-brand-100'
-      : 'border-brand-600 bg-brand-600',
-    outline: 'border-brand-300 bg-surface',
-    danger: 'border-red-100 bg-red-50',
-    soft: 'border-brand-100 bg-brand-50'
-  }[variant];
-  const textColor = {
-    primary: disabledState ? 'text-brand-300' : 'text-white',
-    outline: 'text-accent',
-    danger: 'text-danger',
-    soft: 'text-accent'
-  }[variant];
+  const disabledState = Boolean(disabled || loading);
+  const variantStyle = primaryButtonVariantStyle(variant, disabledState, theme);
 
   return (
     <Pressable
@@ -234,15 +269,76 @@ export function PrimaryButton({
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: disabledState, busy: loading }}
-      className={`min-h-[56px] flex-row items-center justify-center gap-2 rounded-[18px] border px-5 ${palette} ${className}`}>
-      {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#FFFFFF' : theme.colors.brand} />
-      ) : icon ? (
-        <Ionicons name={icon} size={19} color={variant === 'primary' ? '#FFFFFF' : theme.colors.icon} />
-      ) : null}
-      <Text className={`font-alexandria-semibold text-[13px] tracking-[0.1px] ${textColor}`}>{title}</Text>
+      style={({ pressed }) => (pressed ? { opacity: 0.82 } : undefined)}>
+      <View style={[styles.primaryButton, variantStyle.container, containerStyle]}>
+        {loading ? (
+          <ActivityIndicator color={variantStyle.spinnerColor} />
+        ) : icon ? (
+          <AppIcon name={icon} size={19} color={variantStyle.iconColor} />
+        ) : null}
+        <Text style={[styles.primaryButtonText, { color: variantStyle.textColor }]}>{title}</Text>
+      </View>
     </Pressable>
   );
+}
+
+function primaryButtonVariantStyle(
+  variant: 'primary' | 'outline' | 'danger' | 'soft',
+  disabledState: boolean,
+  theme: ReturnType<typeof useAppTheme>
+) {
+  const brand = theme.colors.brand;
+  switch (variant) {
+    case 'outline':
+      return {
+        container: {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.line
+        },
+        textColor: brand,
+        iconColor: theme.colors.icon,
+        spinnerColor: brand
+      };
+    case 'danger':
+      return {
+        container: {
+          backgroundColor: theme.dark ? '#421C28' : '#FFF2F4',
+          borderColor: theme.dark ? '#5E2736' : '#FFDCE1'
+        },
+        textColor: theme.colors.danger,
+        iconColor: theme.colors.danger,
+        spinnerColor: theme.colors.danger
+      };
+    case 'soft':
+      return {
+        container: {
+          backgroundColor: theme.dark ? '#06315B' : '#E8F4FA',
+          borderColor: theme.dark ? '#0A4A73' : '#A7D4E8'
+        },
+        textColor: brand,
+        iconColor: brand,
+        spinnerColor: brand
+      };
+    default:
+      return {
+        container: {
+          backgroundColor: disabledState ? (theme.dark ? '#0F6A96' : '#A7D4E8') : brand,
+          borderColor: disabledState ? (theme.dark ? '#0F6A96' : '#A7D4E8') : brand,
+          ...(disabledState
+            ? {}
+            : {
+                shadowColor: brand,
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.28,
+                shadowRadius: 4,
+                elevation: 3
+              })
+        },
+        textColor: disabledState ? (theme.dark ? '#7EC8E6' : '#FFFFFF') : '#FFFFFF',
+        iconColor: '#FFFFFF',
+        spinnerColor: '#FFFFFF'
+      };
+  }
 }
 
 export function IconButton({
@@ -252,31 +348,46 @@ export function IconButton({
   variant = 'surface',
   badge
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: AppIconName;
   onPress: () => void;
   label: string;
   variant?: 'surface' | 'ghost' | 'brand';
   badge?: number;
 }) {
   const theme = useAppTheme();
-  const style =
+  const shellStyle =
     variant === 'brand'
-      ? 'border-brand-600 bg-brand-600'
+      ? {
+          backgroundColor: theme.colors.brand,
+          borderColor: theme.colors.brand,
+          shadowColor: theme.colors.brand,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.2,
+          shadowRadius: 4,
+          elevation: 2
+        }
       : variant === 'ghost'
-        ? 'border-transparent bg-transparent'
-        : 'border-line bg-surface';
+        ? { backgroundColor: 'transparent', borderColor: 'transparent' }
+        : {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.dark ? theme.colors.line : 'rgba(229,229,234,0.6)'
+          };
   return (
     <Pressable
-      className={`relative h-11 w-11 items-center justify-center rounded-control border ${style}`}
-      onPress={onPress}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityLabel={label}>
-      <Ionicons name={icon} size={22} color={variant === 'brand' ? '#FFFFFF' : theme.colors.icon} />
-      {badge ? (
-        <View className="absolute -right-0.5 -top-0.5 min-w-[17px] rounded-full bg-clinical-500 px-1 py-0.5">
-          <Text className="text-center font-alexandria-bold text-[11px] text-white">{badge}</Text>
-        </View>
-      ) : null}
+      <View style={[styles.iconButton, shellStyle]}>
+        <AppIcon name={icon} size={20} color={variant === 'brand' ? '#FFFFFF' : theme.colors.icon} />
+        {badge ? (
+          <View style={styles.iconBadge}>
+            <Text style={styles.iconBadgeText}>{badge}</Text>
+          </View>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
@@ -284,9 +395,9 @@ export function IconButton({
 export function InitialAvatar({ name, size = 48 }: { name?: string; size?: number }) {
   return (
     <View
-      className="items-center justify-center rounded-[18px] border border-brand-100 bg-brand-50"
+      className="items-center justify-center rounded-full border border-brand-100 bg-brand-50"
       style={{ width: size, height: size }}>
-      <Text className="font-alexandria-bold text-[18px] text-accent">{initials(name)}</Text>
+      <Text className="font-alexandria-bold text-[18px] text-brand">{initials(name)}</Text>
     </View>
   );
 }
@@ -299,15 +410,23 @@ export function StatusBadge({
   tone?: 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 }) {
   const palette = {
-    info: 'bg-brand-50 text-accent',
-    success: 'bg-clinical-50 text-clinical-700',
-    warning: 'bg-amber-50 text-amber-700',
-    danger: 'bg-red-50 text-danger',
-    neutral: 'bg-elevated text-ink-secondary'
-  }[tone];
+    info: 'bg-brand-50 text-brand border-brand-100',
+    success: 'bg-clinical-50 text-clinical-700 border-clinical-100',
+    warning: 'bg-warning-50 text-warning-700 border-warning-100',
+    danger: 'bg-danger-50 text-danger border-danger-100',
+    neutral: 'bg-elevated text-ink-secondary border-line'
+  }[tone] ?? 'bg-brand-50 text-brand border-brand-100';
+  const dotColor = {
+    info: 'bg-brand',
+    success: 'bg-clinical-500',
+    warning: 'bg-warning',
+    danger: 'bg-danger',
+    neutral: 'bg-ink-muted'
+  }[tone] ?? 'bg-brand';
   return (
-    <View className={`self-start rounded-full px-3 py-1.5 ${palette.split(' ')[0]}`}>
-      <Text className={`font-alexandria-semibold text-[12px] ${palette.split(' ')[1]}`}>{text || '—'}</Text>
+    <View className={`self-start flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${palette.split(' ')[0]} ${palette.split(' ')[2]}`}>
+      <View className={`h-2 w-2 rounded-full ${dotColor}`} />
+      <Text className={`font-alexandria-semibold text-[11px] ${palette.split(' ')[1]}`}>{text || '—'}</Text>
     </View>
   );
 }
@@ -321,7 +440,7 @@ export function FormField({
 }: TextInputProps & {
   label?: string;
   error?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
   keyboardType?: KeyboardTypeOptions;
 }) {
   const { rtl } = useI18n();
@@ -329,19 +448,19 @@ export function FormField({
   return (
     <View className="gap-1.5">
       {label ? <Text className="font-alexandria-medium text-[12px] text-ink-secondary">{label}</Text> : null}
-      <View className={`min-h-[56px] flex-row items-center gap-2 rounded-[18px] border bg-surface px-4 ${error ? 'border-danger' : 'border-line'}`}>
-        {icon ? <Ionicons name={icon} size={19} color={theme.colors.icon} /> : null}
+      <View className={`min-h-[50px] flex-row items-center gap-2.5 rounded-[16px] border bg-surface px-4 ${error ? 'border-danger' : 'border-line/70'}`}>
+        {icon ? <AppIcon name={icon} size={19} color={theme.colors.iconMuted} /> : null}
         <TextInput
           {...props}
           accessibilityLabel={props.accessibilityLabel ?? label}
           keyboardType={keyboardType}
-          className="flex-1 font-alexandria text-[13px] text-ink-primary"
+          className="flex-1 font-alexandria text-[14px] text-ink-primary"
           placeholderTextColor={theme.colors.iconMuted}
           textAlign={rtl ? 'right' : 'left'}
           style={{ writingDirection: rtl ? 'rtl' : 'ltr' }}
         />
       </View>
-      {error ? <Text className="font-alexandria text-[11px] text-danger">{error}</Text> : null}
+      {error ? <Text className="font-alexandria text-[11px] text-danger px-1">{error}</Text> : null}
     </View>
   );
 }
@@ -354,12 +473,126 @@ export function SectionHeading({
   action?: ReactNode;
 }) {
   return (
-    <View className="flex-row items-center justify-between">
-      <View className="flex-row items-center gap-2.5">
-        <View className="h-2.5 w-2.5 rounded-full bg-clinical-500" />
-        <Text className="font-alexandria-semibold text-[17px] text-ink-primary">{title}</Text>
-      </View>
+    <View className="flex-row items-center justify-between my-1">
+      <Text className="font-alexandria-bold text-[20px] text-ink-primary">{title}</Text>
       {action}
+    </View>
+  );
+}
+
+export function PastelStat({
+  icon,
+  label,
+  value,
+  tone = 'mint',
+  onPress
+}: {
+  icon: AppIconName;
+  label: string;
+  value?: string | number;
+  tone?: 'mint' | 'sky' | 'peach' | 'mist';
+  onPress?: () => void;
+}) {
+  const theme = useAppTheme();
+  const palette = {
+    mint: { iconBg: 'bg-clinical-500', iconColor: '#FFFFFF' },
+    sky: { iconBg: 'bg-brand', iconColor: '#FFFFFF' },
+    peach: { iconBg: 'bg-warning', iconColor: '#FFFFFF' },
+    mist: { iconBg: 'bg-danger', iconColor: '#FFFFFF' }
+  }[tone];
+  const inner = (
+    <View className="min-h-[124px] justify-between rounded-[22px] border border-line/60 bg-surface p-4">
+      <View className="flex-row items-center justify-between">
+        <View className={`h-9 w-9 items-center justify-center rounded-[12px] ${palette.iconBg}`}>
+          <AppIcon name={icon} size={18} color={palette.iconColor} />
+        </View>
+        {value !== undefined ? (
+          <Text className="font-alexandria-bold text-[26px] text-ink-primary">{value}</Text>
+        ) : null}
+      </View>
+      <View className="mt-3">
+        <Text
+          className="font-alexandria-semibold text-[13px] text-ink-primary"
+          numberOfLines={2}>
+          {label}
+        </Text>
+      </View>
+    </View>
+  );
+  if (!onPress) return <View className="flex-1">{inner}</View>;
+  return (
+    <Pressable
+      style={{ flex: 1 }}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={label}>
+      {({ pressed }) => (
+        <Animated.View style={{ opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }}>
+          {inner}
+        </Animated.View>
+      )}
+    </Pressable>
+  );
+}
+
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+  className = 'mb-4'
+}: {
+  value: T;
+  options: { value: T; label: string; icon?: AppIconName }[];
+  onChange: (value: T) => void;
+  className?: string;
+}) {
+  const theme = useAppTheme();
+  return (
+    <View className={`flex-row rounded-[16px] bg-muted/70 p-1 ${className}`}>
+      {options.map((item) => {
+        const selected = value === item.value;
+        return (
+          <Pressable
+            key={item.value}
+            style={{ flex: 1 }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(item.value)}>
+            <View
+              className={`min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[12px] ${
+                selected ? 'bg-surface' : 'bg-transparent'
+              }`}
+              style={
+                selected
+                  ? {
+                      shadowColor: '#000000',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: theme.dark ? 0.3 : 0.08,
+                      shadowRadius: 6,
+                      elevation: 2
+                    }
+                  : undefined
+              }>
+              {item.icon ? (
+                <AppIcon
+                  name={item.icon}
+                  size={15}
+                  color={selected ? theme.colors.icon : theme.colors.iconMuted}
+                />
+              ) : null}
+              <Text
+                className={`font-alexandria-bold text-[12px] ${
+                  selected ? 'text-ink-primary' : 'text-ink-muted'
+                }`}>
+                {item.label}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -403,14 +636,34 @@ export function StateView({
   const theme = useAppTheme();
   if (loading) return <SkeletonList />;
   if (error) {
-    const message = error instanceof ApiError ? error.message : t('error');
+    const message = apiMessage(error, t);
+    const networkLike =
+      error instanceof ApiError &&
+      (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT');
     return (
       <View className="flex-1 items-center justify-center gap-4 px-8 py-16">
-        <View className="h-16 w-16 items-center justify-center rounded-bubble bg-red-50">
-          <Ionicons name="cloud-offline-outline" size={30} color={theme.colors.danger} />
+        <View
+          className={`h-16 w-16 items-center justify-center rounded-bubble ${
+            networkLike ? "bg-warning-50" : "bg-danger-50"
+          }`}
+        >
+          <AppIcon
+            name={networkLike ? "wifiOff" : "cloudOff"}
+            size={28}
+            color={networkLike ? theme.colors.warning : theme.colors.danger}
+          />
         </View>
-        <Text className="text-center font-alexandria-semibold text-[15px] text-ink-primary">{message}</Text>
-        {onRetry ? <PrimaryButton title={t('retry')} variant="outline" onPress={onRetry} className="min-w-[150px]" /> : null}
+        <Text className="text-center font-alexandria-semibold text-[15px] leading-6 text-ink-primary">
+          {message}
+        </Text>
+        {onRetry ? (
+          <PrimaryButton
+            title={t('retry')}
+            variant="outline"
+            onPress={onRetry}
+            containerStyle={{ minWidth: 150 }}
+          />
+        ) : null}
       </View>
     );
   }
@@ -418,7 +671,7 @@ export function StateView({
     return (
       <View className="flex-1 items-center justify-center gap-3 px-8 py-16">
         <View className="h-16 w-16 items-center justify-center rounded-bubble bg-brand-50">
-          <Ionicons name="folder-open-outline" size={31} color={theme.colors.icon} />
+          <AppIcon name="folder" size={28} />
         </View>
         <Text className="text-center font-alexandria-semibold text-[15px] text-ink-primary">
           {emptyText ?? t('empty')}
@@ -459,7 +712,7 @@ export function TimelineStep({
     <View className="flex-row">
       <View className="w-10 items-center">
         <View className={`h-8 w-8 items-center justify-center rounded-full border ${done ? 'border-clinical-500 bg-clinical-500' : 'border-line bg-surface'}`}>
-          <Ionicons name={done ? 'checkmark' : 'ellipse-outline'} size={17} color={done ? '#FFFFFF' : theme.colors.iconMuted} />
+          <AppIcon name={done ? 'check' : 'circle'} size={17} color={done ? '#FFFFFF' : theme.colors.iconMuted} />
         </View>
         {!last ? <View className={`min-h-[34px] w-0.5 flex-1 ${done ? 'bg-clinical-500' : 'bg-line'}`} /> : null}
       </View>
@@ -470,3 +723,48 @@ export function TimelineStep({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  primaryButton: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 20
+  },
+  primaryButtonText: {
+    fontFamily: 'AlexandriaBold',
+    fontSize: 14,
+    letterSpacing: 0.1
+  },
+  iconButton: {
+    position: 'relative',
+    height: 44,
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    borderWidth: 1
+  },
+  iconBadge: {
+    position: 'absolute',
+    right: -2,
+    top: -2,
+    minWidth: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 999,
+    backgroundColor: '#FF2D55',
+    paddingHorizontal: 4
+  },
+  iconBadgeText: {
+    textAlign: 'center',
+    fontFamily: 'AlexandriaBold',
+    fontSize: 10,
+    color: '#FFFFFF'
+  }
+});

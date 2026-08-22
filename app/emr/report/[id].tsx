@@ -37,7 +37,7 @@ function reportHtml(content: string, dark: boolean, rtl: boolean) {
   return `<!doctype html><html dir="${rtl ? 'rtl' : 'ltr'}"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
   *{box-sizing:border-box}body{margin:0;padding:20px;background:${background};color:${text};font-family:Arial,sans-serif;line-height:1.9;font-size:15px}
   h1,h2,h3{color:${text}}table{width:100%;border-collapse:collapse}td,th{border:1px solid ${line};padding:8px}
-  img{max-width:100%;height:auto}a{color:#2D7EC5;text-decoration:none}
+  img{max-width:100%;height:auto}a{color:#1780B0;text-decoration:none}
   </style></head><body>${sanitizeReportHtml(content)}</body></html>`;
 }
 

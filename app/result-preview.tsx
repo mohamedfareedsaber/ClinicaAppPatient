@@ -1,10 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Image, Text, View } from 'react-native';
 
 import { emrService, resultsService } from '@/api/services';
+import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { AppHeader, PrimaryButton, Screen, StateView, StatusBadge, Surface, TimelineStep } from '@/components/ui';
 import { useI18n } from '@/i18n';
 import { deleteCachedFile, downloadAuthorizedFile, shareDownloadedFile } from '@/lib/files';
@@ -100,7 +100,7 @@ export default function ResultPreviewScreen() {
             <Surface className="relative overflow-hidden border-brand-100 bg-brand-50 p-4">
               <View className="flex-row items-center gap-3">
                 <View className="h-12 w-12 items-center justify-center rounded-[18px] bg-surface">
-                  <Ionicons name="flask-outline" size={23} color="#2D7EC5" />
+                  <AppIcon name="flask" size={23} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-semibold text-[12px] text-ink-primary">{request.data?.typeName}</Text>
@@ -120,7 +120,7 @@ export default function ResultPreviewScreen() {
                   />
                 ) : (
                   <View className="h-[360px] items-center justify-center rounded-[20px] bg-brand-50">
-                    <Ionicons name="image-outline" size={38} color="#2D7EC5" />
+                    <AppIcon name="image" size={38} />
                     <Text className="mt-3 font-alexandria-medium text-[12px] text-ink-secondary">
                       {imageFile.isError ? t('previewLoadFailed') : t('previewPreparing')}
                     </Text>
@@ -131,7 +131,7 @@ export default function ResultPreviewScreen() {
               <Surface>
                 <View className="flex-row items-center gap-3">
                   <View className="h-16 w-12 items-center justify-center rounded-[10px] border border-brand-100 bg-brand-50">
-                    <Ionicons name="document-text-outline" size={27} color="#2D7EC5" />
+                    <AppIcon name="file" size={27} />
                   </View>
                   <View className="flex-1">
                     <Text className="font-alexandria-semibold text-[12px] text-ink-primary" numberOfLines={2}>{result.fileName}</Text>
@@ -168,7 +168,7 @@ export default function ResultPreviewScreen() {
                 onPress={() => void openFile()}
               />
               {result.canDelete ? (
-                <PrimaryButton title={t('delete')} variant="danger" className="flex-1" loading={remove.isPending} onPress={() => remove.mutate()} />
+                <PrimaryButton title={t('delete')} variant="danger" containerStyle={{ flex: 1 }} loading={remove.isPending} onPress={() => remove.mutate()} />
               ) : null}
             </View>
           </View>

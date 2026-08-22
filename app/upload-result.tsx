@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -11,7 +10,8 @@ import { Image, Pressable, Text, View } from 'react-native';
 import { ApiError } from '@/api/errors';
 import { emrService, resultsService } from '@/api/services';
 import type { UploadAsset } from '@/api/types';
-import { AppHeader, FormField, PrimaryButton, Screen, StateView, Surface } from '@/components/ui';
+import { AppIcon } from "@/components/AppIcon";
+import { AppHeader, ClinicHero, FormField, PrimaryButton, Screen, StateView, Surface } from '@/components/ui';
 import { env } from '@/config/env';
 import { useI18n } from '@/i18n';
 import { deleteCachedFile } from '@/lib/files';
@@ -138,11 +138,10 @@ export default function UploadResultScreen() {
       <StateView loading={request.isLoading} error={request.error} onRetry={() => void request.refetch()}>
         <View className="gap-3">
           {request.data ? (
-            <Surface className="relative overflow-hidden border-brand-900 bg-brand-900 p-4">
-              <View className="absolute -right-14 -top-16 h-44 w-44 rounded-full border-[20px] border-white/5" />
+            <ClinicHero>
               <View className="flex-row items-center gap-3">
-                <View className="h-12 w-12 items-center justify-center rounded-[18px] bg-white/10">
-                  <Ionicons name="flask-outline" size={23} color="#FFFFFF" />
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-white/10">
+                  <AppIcon name="flask" size={23} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-bold text-[14px] text-white">{request.data.typeName}</Text>
@@ -154,25 +153,27 @@ export default function UploadResultScreen() {
                   </Text>
                 </View>
               </View>
-            </Surface>
+            </ClinicHero>
           ) : null}
 
           <Surface className="p-2">
             <View className="flex-row">
             {[
-              { label: t('camera'), icon: 'camera-outline' as const, action: () => void pickImage(true) },
-              { label: t('gallery'), icon: 'images-outline' as const, action: () => void pickImage(false) },
-              { label: t('file'), icon: 'document-outline' as const, action: () => void pickDocument() }
+              { label: t('camera'), icon: 'camera' as const, action: () => void pickImage(true) },
+              { label: t('gallery'), icon: 'image' as const, action: () => void pickImage(false) },
+              { label: t('file'), icon: 'file' as const, action: () => void pickDocument() }
             ].map((item) => (
               <Pressable
                 key={item.label}
                 disabled={upload.isPending}
                 onPress={item.action}
-                className="min-h-[112px] flex-1 items-center justify-center rounded-[20px] px-2">
-                <View className="h-12 w-12 items-center justify-center rounded-[18px] bg-brand-50">
-                  <Ionicons name={item.icon} size={23} color="#2D7EC5" />
+                style={{ flex: 1 }}>
+                <View className="min-h-[112px] items-center justify-center rounded-[20px] px-2">
+                  <View className="h-12 w-12 items-center justify-center rounded-full bg-brand-50">
+                    <AppIcon name={item.icon} size={23} />
+                  </View>
+                  <Text className="mt-3 text-center font-alexandria-medium text-[10px] text-ink-primary">{item.label}</Text>
                 </View>
-                <Text className="mt-3 text-center font-alexandria-medium text-[10px] text-ink-primary">{item.label}</Text>
               </Pressable>
             ))}
             </View>
@@ -183,21 +184,23 @@ export default function UploadResultScreen() {
               {isImage ? <Image source={{ uri: asset.uri }} className="h-[250px] w-full bg-elevated" resizeMode="contain" /> : null}
               <View className="flex-row items-center gap-3 p-3">
                 <View className="h-12 w-10 items-center justify-center rounded-[12px] border border-brand-100 bg-brand-50">
-                  <Ionicons name="document-outline" size={22} color="#2D7EC5" />
+                  <AppIcon name="file" size={22} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-alexandria-semibold text-[11px] text-ink-primary" numberOfLines={1}>{asset.name}</Text>
                   <Text className="mt-1 font-alexandria text-[11px] text-ink-secondary">{fileSize(asset.size)}</Text>
                 </View>
-                <Pressable disabled={upload.isPending} className="h-10 w-10 items-center justify-center rounded-[14px] bg-red-50" onPress={() => setAsset(null)}>
-                  <Ionicons name="trash-outline" size={19} color="#E25568" />
+                <Pressable disabled={upload.isPending} onPress={() => setAsset(null)}>
+                  <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-danger-50">
+                    <AppIcon name="trash" size={19} tone="danger" />
+                  </View>
                 </Pressable>
               </View>
             </Surface>
           ) : (
             <Surface className="border-dashed bg-elevated">
               <View className="flex-row items-center gap-3">
-                <Ionicons name="cloud-upload-outline" size={25} color="#8096AA" />
+                <AppIcon name="upload" size={25} muted />
                 <Text className="flex-1 font-alexandria-medium text-[12px] text-ink-secondary">{t('selectFileFirst')}</Text>
               </View>
             </Surface>
@@ -224,7 +227,7 @@ export default function UploadResultScreen() {
           {upload.error ? <Text className="font-alexandria-medium text-[11px] text-danger">{upload.error.message}</Text> : null}
           <PrimaryButton
             title={t('upload')}
-            icon="cloud-upload-outline"
+            icon="upload"
             disabled={!asset || request.data?.canUploadResult === false}
             loading={upload.isPending}
             onPress={() => upload.mutate()}
