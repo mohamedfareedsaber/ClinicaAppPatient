@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import {
   bookingService,
@@ -10,7 +10,6 @@ import {
   resultsService
 } from '@/api/services';
 import { AppIcon, type AppIconName } from '@/components/AppIcon';
-import { BrandMark } from '@/components/BrandLoader';
 import {
   ClinicHero,
   IconButton,
@@ -26,7 +25,7 @@ import {
 import { useI18n } from '@/i18n';
 import { formatDate, formatTime, localizedName } from '@/lib/format';
 import { useSessionStore } from '@/store/session';
-import { useAppTheme } from '@/theme';
+import { MA3N, useAppTheme } from '@/theme';
 
 export default function HomeScreen() {
   const { t, rtl, language } = useI18n();
@@ -67,20 +66,18 @@ export default function HomeScreen() {
 
   return (
     <Screen refreshing={profile.isRefetching} onRefresh={() => void refresh()}>
-      {/* Top Profile & Today Date Header */}
-      <View className="z-10 flex-row items-center justify-between pb-4 pt-1">
-        <View className="flex-1 flex-row items-center gap-3">
-          <InitialAvatar name={patientName} size={48} />
-          <View className="flex-1">
-            <Text className="font-alexandria-bold text-[11px] uppercase tracking-wider text-brand">
-              {dateString}
-            </Text>
-            <Text
-              className="mt-0.5 font-alexandria-bold text-[22px] leading-7 text-ink-primary"
-              numberOfLines={1}>
-              {t('welcome')}, {patientName?.split(' ')[0] || '—'}
-            </Text>
-          </View>
+      {/* Airy symmetric header: avatar left, bell right */}
+      <View className="z-10 flex-row items-center justify-between pb-6 pt-1">
+        <InitialAvatar name={patientName} size={52} />
+        <View className="mx-3 flex-1 items-center">
+          <Text className="text-center font-alexandria-semibold text-micro uppercase tracking-wide text-brand">
+            {dateString}
+          </Text>
+          <Text
+            className="mt-1 text-center font-alexandria-bold text-title text-ink-primary"
+            numberOfLines={1}>
+            {t('welcome')}, {patientName?.split(' ')[0] || '—'}
+          </Text>
         </View>
         <IconButton
           icon="bell"
@@ -95,35 +92,6 @@ export default function HomeScreen() {
         error={profile.error && !patient ? profile.error : undefined}
         onRetry={() => void refresh()}>
         <View className="gap-5">
-          {/* Quick Service Action Grid (4 Key Actions) */}
-          <View className="flex-row flex-wrap gap-2.5">
-            <QuickActionButton
-              icon="calendar"
-              label={t('newBooking')}
-              color="bg-brand-600"
-              onPress={() => router.push('/booking/doctors')}
-            />
-            <QuickActionButton
-              icon="folder"
-              label={t('medicalRecord')}
-              color="bg-clinical-500"
-              onPress={() => router.push('/(tabs)/emr')}
-            />
-            <QuickActionButton
-              icon="flask"
-              label={t('labs')}
-              color="bg-warning"
-              onPress={() => router.push('/emr/requests?type=1')}
-            />
-            <QuickActionButton
-              icon="pill"
-              label={t('prescriptions')}
-              color="bg-danger"
-              onPress={() => router.push('/emr/prescriptions')}
-            />
-          </View>
-
-          {/* Spotlight Upcoming Appointment */}
           {nextAppointment ? (
             <Pressable
               accessibilityRole="button"
@@ -134,30 +102,30 @@ export default function HomeScreen() {
                   className="min-h-[210px]"
                   style={{ transform: [{ scale: pressed ? 0.985 : 1 }] }}>
                   <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-2">
-                      <View className="h-2.5 w-2.5 rounded-full bg-white" />
-                      <Text className="font-alexandria-bold text-[12px] uppercase tracking-wide text-white/90">
+                    <View className="flex-row items-center gap-2 rounded-full border border-white/20 bg-white/14 px-3.5 py-1.5">
+                      <View className="h-2 w-2 rounded-full bg-brand-300" />
+                      <Text className="font-alexandria-bold text-micro uppercase tracking-wide text-white/95">
                         {t('nextAppointment')}
                       </Text>
                     </View>
-                    <StatusBadge text={nextAppointment.statusName} tone="success" />
+                    <StatusBadge text={nextAppointment.statusName} tone="info" />
                   </View>
 
-                  <View className="mt-5 flex-row items-center gap-3.5">
-                    <View className="h-13 w-13 items-center justify-center rounded-[16px] bg-white/15 border border-white/20">
-                      <Text className="font-alexandria-bold text-[20px] text-white">
+                  <View className="mt-5 flex-row items-center gap-4">
+                    <View className="h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-white/15">
+                      <Text className="font-alexandria-bold text-[22px] text-white">
                         {nextAppointment.doctorName.trim().slice(0, 1)}
                       </Text>
                     </View>
                     <View className="flex-1">
-                      <Text className="font-alexandria-bold text-[17px] text-white" numberOfLines={1}>
+                      <Text className="font-alexandria-bold text-headline text-white" numberOfLines={1}>
                         {nextAppointment.doctorName}
                       </Text>
-                      <Text className="mt-0.5 font-alexandria-medium text-[12px] text-white/80">
+                      <Text className="mt-0.5 font-alexandria-medium text-caption text-white/80">
                         {nextAppointment.specialtyName}
                       </Text>
                       <View className="mt-1.5 flex-row items-center gap-1.5">
-                        <AppIcon name="mapPin" size={13} color="#FFFFFF" />
+                        <AppIcon name="mapPin" size={13} color="rgba(255,255,255,0.8)" />
                         <Text className="flex-1 font-alexandria text-[11px] text-white/75" numberOfLines={1}>
                           {nextAppointment.branchName}
                         </Text>
@@ -165,17 +133,17 @@ export default function HomeScreen() {
                     </View>
                   </View>
 
-                  <View className="mt-5 flex-row items-center justify-between rounded-[16px] border border-white/15 bg-white/10 px-4 py-3">
+                  <View className="mt-5 flex-row items-center justify-between rounded-[20px] border border-white/20 bg-white/12 px-4 py-3.5">
                     <View className="flex-row items-center gap-2">
                       <AppIcon name="calendar" size={16} color="#FFFFFF" />
-                      <Text className="font-alexandria-bold text-[12px] text-white">
+                      <Text className="font-alexandria-bold text-caption text-white">
                         {formatDate(nextAppointment.visitDate)}
                       </Text>
                     </View>
-                    <View className="h-4 w-px bg-white/20" />
+                    <View className="h-4 w-px bg-white/25" />
                     <View className="flex-row items-center gap-2">
                       <AppIcon name="clock" size={16} color="#FFFFFF" />
-                      <Text className="font-alexandria-bold text-[12px] text-white">
+                      <Text className="font-alexandria-bold text-caption text-white">
                         {formatTime(nextAppointment.fromTime)}
                       </Text>
                     </View>
@@ -185,16 +153,22 @@ export default function HomeScreen() {
               )}
             </Pressable>
           ) : (
-            <Surface className="p-5 border-line/60 bg-surface">
-              <View className="flex-row items-center gap-3.5">
-                <View className="h-12 w-12 items-center justify-center rounded-[16px] bg-brand-50">
-                  <AppIcon name="calendar" size={24} color={theme.colors.brand} />
+            <Surface className="p-5">
+              <View className="flex-row items-center gap-4">
+                <View
+                  className="h-14 w-14 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: theme.dark ? 'rgba(23,128,176,0.22)' : MA3N.soft,
+                    borderWidth: 1,
+                    borderColor: theme.dark ? 'rgba(75,175,212,0.25)' : 'rgba(23,128,176,0.15)'
+                  }}>
+                  <AppIcon name="calendar" size={26} color={theme.colors.brand} />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-alexandria-bold text-[15px] text-ink-primary">
+                  <Text className="font-alexandria-bold text-headline text-ink-primary">
                     {t('noAppointment')}
                   </Text>
-                  <Text className="mt-0.5 font-alexandria text-[12px] text-ink-secondary">
+                  <Text className="mt-1 font-alexandria text-caption text-ink-secondary">
                     {t('noAppointmentBody')}
                   </Text>
                 </View>
@@ -203,35 +177,78 @@ export default function HomeScreen() {
                 title={t('newBooking')}
                 icon="plus"
                 onPress={() => router.push('/booking/doctors')}
-                containerStyle={{ marginTop: 16 }}
+                containerStyle={{ marginTop: 18 }}
               />
             </Surface>
           )}
 
-          {/* Pending Upload Results Alert */}
+          <View>
+            <SectionHeading title={t('quickActions')} />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 12, paddingVertical: 6 }}>
+              <QuickChip
+                icon="calendar"
+                label={t('newBooking')}
+                tone="brand"
+                onPress={() => router.push('/booking/doctors')}
+              />
+              <QuickChip
+                icon="folder"
+                label={t('medicalRecord')}
+                tone="sky"
+                onPress={() => router.push('/(tabs)/emr')}
+              />
+              <QuickChip
+                icon="flask"
+                label={t('labs')}
+                tone="peach"
+                onPress={() => router.push('/emr/requests?type=1')}
+              />
+              <QuickChip
+                icon="pill"
+                label={t('prescriptions')}
+                tone="mist"
+                onPress={() => router.push('/emr/prescriptions')}
+              />
+            </ScrollView>
+          </View>
+
           {(pending.data?.length ?? 0) > 0 ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('uploadResult')}
               onPress={() => router.push('/pending-results')}>
-              <View className="flex-row items-center gap-3.5 rounded-[22px] border border-warning-100 bg-warning-50 px-4 py-3.5">
-              <View className="h-11 w-11 items-center justify-center rounded-[14px] bg-warning">
-                <AppIcon name="flask" size={20} color="#FFFFFF" />
-              </View>
-              <View className="flex-1">
-                <Text className="font-alexandria-bold text-[14px] text-ink-primary">
-                  {t('resultsRequired')}
-                </Text>
-                <Text className="mt-0.5 font-alexandria text-[11px] text-ink-secondary">
-                  {t('pendingUploadCount', { count: pending.data?.length ?? 0 })}
-                </Text>
-              </View>
-              <AppIcon name={rtl ? 'chevronLeft' : 'chevronRight'} size={18} color={theme.colors.warning} />
+              <View
+                className="flex-row items-center gap-3.5 overflow-hidden rounded-card border border-warning-100 px-4 py-4"
+                style={{
+                  backgroundColor: theme.dark ? 'rgba(72,48,12,0.55)' : 'rgba(255,247,235,0.9)',
+                  shadowColor: theme.colors.warning,
+                  shadowOffset: { width: 0, height: 6 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 14
+                }}>
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-warning">
+                  <AppIcon name="flask" size={20} color="#FFFFFF" />
+                </View>
+                <View className="flex-1">
+                  <Text className="font-alexandria-bold text-[14px] text-ink-primary">
+                    {t('resultsRequired')}
+                  </Text>
+                  <Text className="mt-0.5 font-alexandria text-[11px] text-ink-secondary">
+                    {t('pendingUploadCount', { count: pending.data?.length ?? 0 })}
+                  </Text>
+                </View>
+                <AppIcon
+                  name={rtl ? 'chevronLeft' : 'chevronRight'}
+                  size={18}
+                  color={theme.colors.warning}
+                />
               </View>
             </Pressable>
           ) : null}
 
-          {/* Medical Summary Tiles */}
           <SectionHeading title={t('careJourney')} />
           <View className="flex-row gap-3">
             <PastelStat
@@ -262,27 +279,63 @@ export default function HomeScreen() {
   );
 }
 
-function QuickActionButton({
+function QuickChip({
   icon,
   label,
-  color,
+  tone,
   onPress
 }: {
   icon: AppIconName;
   label: string;
-  color: string;
+  tone: 'brand' | 'sky' | 'peach' | 'mist';
   onPress: () => void;
 }) {
+  const theme = useAppTheme();
+  const colors = {
+    brand: {
+      bg: theme.dark ? 'rgba(23,128,176,0.22)' : '#E8F4FA',
+      icon: theme.colors.brand
+    },
+    sky: {
+      bg: theme.dark ? 'rgba(43,150,196,0.2)' : '#EAF6FB',
+      icon: theme.dark ? '#4BAFD4' : MA3N.teal
+    },
+    peach: {
+      bg: theme.dark ? '#4A3010' : '#FFF7EB',
+      icon: theme.colors.warning
+    },
+    mist: {
+      bg: theme.dark ? '#1A3050' : '#EEF2F8',
+      icon: theme.dark ? '#8EB4D4' : '#4A6378'
+    }
+  }[tone];
+
   return (
-    <Pressable onPress={onPress} style={{ width: '48%', flexGrow: 1 }}>
-      <View className="flex-row items-center gap-3 rounded-[18px] border border-line/60 bg-surface p-3.5">
-        <View className={`h-10 w-10 items-center justify-center rounded-[12px] ${color}`}>
-          <AppIcon name={icon} size={19} color="#FFFFFF" />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+      {({ pressed }) => (
+        <View
+          className="min-w-[124px] flex-row items-center gap-2.5 rounded-full border px-3.5 py-3"
+          style={{
+            opacity: pressed ? 0.88 : 1,
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+            backgroundColor: theme.colors.glass,
+            borderColor: theme.dark ? 'rgba(75,175,212,0.16)' : 'rgba(255,255,255,0.85)',
+            shadowColor: MA3N.navy,
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: theme.dark ? 0.25 : 0.06,
+            shadowRadius: 14,
+            elevation: 2
+          }}>
+          <View
+            className="h-9 w-9 items-center justify-center rounded-full"
+            style={{ backgroundColor: colors.bg }}>
+            <AppIcon name={icon} size={17} color={colors.icon} />
+          </View>
+          <Text className="font-alexandria-bold text-[12px] text-ink-primary" numberOfLines={1}>
+            {label}
+          </Text>
         </View>
-        <Text className="flex-1 font-alexandria-bold text-[12px] text-ink-primary" numberOfLines={1}>
-          {label}
-        </Text>
-      </View>
+      )}
     </Pressable>
   );
 }

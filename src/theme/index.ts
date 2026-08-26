@@ -3,73 +3,86 @@ import { useColorScheme } from 'react-native';
 
 import { useSessionStore } from '@/store/session';
 
+/** Ma3n clinic brand — cool teal medical glass system (not sage) */
 export const MA3N = {
-  navy: '#007AFF', // iOS System Blue Primary
-  blue: '#0A84FF',
-  canvas: '#F2F2F7', // iOS Grouped Light Canvas
-  darkCanvas: '#000000' // iOS OLED Black
+  navy: '#06315B',
+  blue: '#1780B0',
+  teal: '#2B96C4',
+  soft: '#EAF4F9',
+  glass: 'rgba(255,255,255,0.78)',
+  canvas: '#EEF4F8',
+  darkCanvas: '#071018'
 } as const;
 
+export const glassShadow = (dark: boolean) =>
+  ({
+    shadowColor: dark ? '#000000' : MA3N.navy,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: dark ? 0.4 : 0.08,
+    shadowRadius: 28,
+    elevation: 4
+  }) as const;
+
 const lightVariables = vars({
-  '--color-canvas': '242 242 247',
+  '--color-canvas': '238 244 248',
   '--color-surface': '255 255 255',
-  '--color-elevated': '242 242 247',
-  '--color-muted': '235 235 240',
-  '--color-line': '229 229 234',
-  '--color-ink-primary': '28 28 30',
-  '--color-ink-secondary': '99 99 102',
-  '--color-ink-muted': '142 142 147',
-  '--color-accent': '0 122 255',
-  '--color-brand-50': '235 243 255',
-  '--color-brand-100': '204 225 255',
-  '--color-brand-200': '153 195 255',
-  '--color-clinical-50': '235 250 241',
-  '--color-clinical-100': '200 243 216',
-  '--color-clinical-300': '120 226 153',
-  '--color-clinical-500': '52 199 89',
-  '--color-clinical-600': '40 167 71',
-  '--color-clinical-700': '26 122 50',
-  '--color-danger': '255 45 85',
-  '--color-danger-50': '255 238 242',
-  '--color-danger-100': '255 204 216',
-  '--color-warning': '255 149 0',
-  '--color-warning-50': '255 246 235',
-  '--color-warning-100': '255 227 194',
-  '--color-warning-200': '255 202 140',
-  '--color-warning-300': '255 174 80',
-  '--color-warning-700': '204 119 0',
-  '--color-warning-800': '153 89 0'
+  '--color-elevated': '244 249 252',
+  '--color-muted': '226 236 243',
+  '--color-line': '214 228 238',
+  '--color-ink-primary': '6 49 91',
+  '--color-ink-secondary': '74 99 120',
+  '--color-ink-muted': '120 142 162',
+  '--color-accent': '23 128 176',
+  '--color-brand-50': '234 244 249',
+  '--color-brand-100': '199 228 242',
+  '--color-brand-200': '151 205 230',
+  '--color-clinical-50': '232 248 240',
+  '--color-clinical-100': '196 237 214',
+  '--color-clinical-300': '110 210 160',
+  '--color-clinical-500': '34 168 110',
+  '--color-clinical-600': '28 140 92',
+  '--color-clinical-700': '22 110 72',
+  '--color-danger': '220 64 82',
+  '--color-danger-50': '255 240 242',
+  '--color-danger-100': '255 210 216',
+  '--color-warning': '230 150 40',
+  '--color-warning-50': '255 247 235',
+  '--color-warning-100': '255 230 196',
+  '--color-warning-200': '255 210 150',
+  '--color-warning-300': '245 180 80',
+  '--color-warning-700': '180 100 16',
+  '--color-warning-800': '140 78 12'
 });
 
 const darkVariables = vars({
-  '--color-canvas': '0 0 0',
-  '--color-surface': '28 28 30',
-  '--color-elevated': '44 44 46',
-  '--color-muted': '58 58 60',
-  '--color-line': '56 56 58',
-  '--color-ink-primary': '255 255 255',
-  '--color-ink-secondary': '235 235 245',
-  '--color-ink-muted': '142 142 147',
-  '--color-accent': '10 132 255',
-  '--color-brand-50': '10 38 71',
-  '--color-brand-100': '15 56 107',
-  '--color-brand-200': '20 77 148',
-  '--color-clinical-50': '10 40 22',
-  '--color-clinical-100': '16 64 34',
-  '--color-clinical-300': '48 209 88',
-  '--color-clinical-500': '48 209 88',
-  '--color-clinical-600': '48 209 88',
-  '--color-clinical-700': '120 226 153',
-  '--color-danger': '255 55 95',
-  '--color-danger-50': '64 12 24',
-  '--color-danger-100': '92 18 36',
-  '--color-warning': '255 159 10',
-  '--color-warning-50': '64 38 0',
-  '--color-warning-100': '92 56 0',
-  '--color-warning-200': '128 78 0',
-  '--color-warning-300': '179 110 0',
-  '--color-warning-700': '255 183 77',
-  '--color-warning-800': '255 204 128'
+  '--color-canvas': '7 16 24',
+  '--color-surface': '16 30 42',
+  '--color-elevated': '24 42 58',
+  '--color-muted': '34 54 72',
+  '--color-line': '42 64 84',
+  '--color-ink-primary': '240 246 252',
+  '--color-ink-secondary': '186 204 220',
+  '--color-ink-muted': '120 148 170',
+  '--color-accent': '75 175 212',
+  '--color-brand-50': '8 36 56',
+  '--color-brand-100': '12 52 78',
+  '--color-brand-200': '18 78 112',
+  '--color-clinical-50': '10 36 28',
+  '--color-clinical-100': '16 56 40',
+  '--color-clinical-300': '64 200 140',
+  '--color-clinical-500': '52 200 130',
+  '--color-clinical-600': '52 200 130',
+  '--color-clinical-700': '120 226 170',
+  '--color-danger': '255 90 110',
+  '--color-danger-50': '52 18 28',
+  '--color-danger-100': '78 28 40',
+  '--color-warning': '255 176 60',
+  '--color-warning-50': '48 32 8',
+  '--color-warning-100': '72 48 12',
+  '--color-warning-200': '100 68 16',
+  '--color-warning-300': '150 100 24',
+  '--color-warning-700': '255 190 100',
+  '--color-warning-800': '255 210 140'
 });
 
 export function useAppTheme() {
@@ -84,32 +97,34 @@ export function useAppTheme() {
     variables: dark ? darkVariables : lightVariables,
     colors: dark
       ? {
-          canvas: '#000000',
-          surface: '#1C1C1E',
-          ink: '#FFFFFF',
-          secondary: '#EBEBF5',
-          muted: '#8E8E93',
-          line: '#38383A',
-          brand: '#0A84FF',
-          icon: '#0A84FF',
-          iconMuted: '#8E8E93',
-          success: '#30D158',
-          warning: '#FF9F0A',
-          danger: '#FF375F'
+          canvas: MA3N.darkCanvas,
+          surface: '#101E2A',
+          ink: '#F0F6FC',
+          secondary: '#BACCDC',
+          muted: '#7894AA',
+          line: '#2A4054',
+          brand: '#4BAFD4',
+          icon: '#4BAFD4',
+          iconMuted: '#7894AA',
+          success: '#34C882',
+          warning: '#FFB03C',
+          danger: '#FF5A6E',
+          glass: 'rgba(16,30,42,0.82)'
         }
       : {
-          canvas: '#F2F2F7',
+          canvas: MA3N.canvas,
           surface: '#FFFFFF',
-          ink: '#1C1C1E',
-          secondary: '#636366',
-          muted: '#8E8E93',
-          line: '#E5E5EA',
-          brand: '#007AFF',
-          icon: '#007AFF',
-          iconMuted: '#8E8E93',
-          success: '#34C759',
-          warning: '#FF9500',
-          danger: '#FF2D55'
+          ink: MA3N.navy,
+          secondary: '#4A6378',
+          muted: '#788EA2',
+          line: '#D6E4EE',
+          brand: MA3N.blue,
+          icon: MA3N.blue,
+          iconMuted: '#788EA2',
+          success: '#22A86E',
+          warning: '#E69628',
+          danger: '#DC4052',
+          glass: MA3N.glass
         }
   };
 }

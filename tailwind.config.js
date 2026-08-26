@@ -62,12 +62,27 @@ module.exports = {
         'alexandria-bold': ['AlexandriaBold']
       },
       borderRadius: {
-        card: '24px',
-        control: '16px',
-        bubble: '32px'
+        card: '32px',
+        control: '20px',
+        bubble: '40px',
+        pill: '999px'
+      },
+      fontSize: {
+        display: ['28px', { lineHeight: '34px', fontWeight: '700' }],
+        title: ['22px', { lineHeight: '28px', fontWeight: '700' }],
+        headline: ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        body: ['14px', { lineHeight: '22px' }],
+        caption: ['12px', { lineHeight: '18px' }],
+        micro: ['10px', { lineHeight: '14px', letterSpacing: '0.6px' }]
       },
       spacing: {
-        '4.5': '18px'
+        '4.5': '18px',
+        '5.5': '22px',
+        '6.5': '26px'
+      },
+      boxShadow: {
+        soft: '0 12px 28px rgba(6, 49, 91, 0.08)',
+        lift: '0 16px 36px rgba(23, 128, 176, 0.16)'
       }
     }
   },

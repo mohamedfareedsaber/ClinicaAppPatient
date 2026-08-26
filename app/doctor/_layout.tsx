@@ -1,6 +1,12 @@
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
+
+import { doctorPortalEnabled } from '@/config/development';
 
 export default function DoctorStackLayout() {
+  if (!doctorPortalEnabled) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_left' }}>
       <Stack.Screen name="patient/[id]" />

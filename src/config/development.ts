@@ -6,3 +6,6 @@ import { env } from '@/config/env';
  * React Native compile-time development flag.
  */
 export const developmentToolsEnabled = __DEV__ && !env.isProduction;
+
+/** Demo doctor portal — visible in development only, never in production builds. */
+export const doctorPortalEnabled = developmentToolsEnabled;

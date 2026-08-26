@@ -1,6 +1,12 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
+
+import { doctorPortalEnabled } from '@/config/development';
 
 export default function DoctorTabLayout() {
+  if (!doctorPortalEnabled) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
     <Tabs
       tabBar={() => null}

@@ -16,6 +16,7 @@ import { ApiError, errorCodes } from '@/api/errors';
 import { authService } from '@/api/services';
 import { AppFeedbackProvider } from '@/components/AppFeedback';
 import { BrandLoader } from '@/components/BrandLoader';
+import { doctorPortalEnabled } from '@/config/development';
 import { useI18n } from '@/i18n';
 import type { NotificationRouteData } from '@/lib/notificationNavigation';
 import { openNotificationDestination } from '@/lib/notificationNavigation';
@@ -107,6 +108,12 @@ function RootLayout() {
     const inIdentityConfirmation = rootSegment === 'identity-confirm';
     const inUpdateRequired = rootSegment === 'update-required';
     const inMaintenance = rootSegment === 'maintenance';
+    const activeDoctorProfile = doctorPortalEnabled ? doctorProfile : null;
+
+    if (!doctorPortalEnabled && (inDoctorArea || inDoctorLogin)) {
+      router.replace(accessToken ? '/(tabs)' : '/(auth)');
+      return;
+    }
     if (minimumAppVersion) {
       if (!inUpdateRequired) router.replace('/update-required' as never);
       return;
@@ -116,10 +123,10 @@ function RootLayout() {
       return;
     }
     if (inUpdateRequired || inMaintenance) {
-      router.replace(doctorProfile ? ('/(doctor-tabs)' as never) : accessToken ? '/(tabs)' : '/(auth)');
+      router.replace(activeDoctorProfile ? ('/(doctor-tabs)' as never) : accessToken ? '/(tabs)' : '/(auth)');
       return;
     }
-    if (doctorProfile) {
+    if (activeDoctorProfile) {
       if (inAuth && !inDoctorLogin) {
         router.replace('/(doctor-tabs)' as never);
       } else if (!inDoctorArea && !inAuth) {

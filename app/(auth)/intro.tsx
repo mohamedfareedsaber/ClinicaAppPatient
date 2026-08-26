@@ -247,7 +247,7 @@ export default function IntroScreen() {
             accessibilityLabel={lastPage ? t("start") : t("next")}
             onPress={next}
             style={{
-              shadowColor: "#007AFF",
+              shadowColor: "#1780B0",
               shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.25,
               shadowRadius: 10,

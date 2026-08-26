@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { usePagedQuery } from "@/hooks/usePagedQuery";
 import { useI18n } from "@/i18n";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatTime } from "@/lib/format";
 import { useAppTheme } from "@/theme";
 
 type Scope = "upcoming" | "past";
@@ -58,27 +58,63 @@ export default function ReservationsScreen() {
             item.status === 5 || Boolean(item.cancellationReason);
           return (
             <Surface
-              className="relative min-h-[124px] overflow-hidden p-4"
+              className="relative min-h-[132px] overflow-hidden p-0"
               onPress={() => router.push(`/reservation/${item.id}`)}
             >
-              <View className="flex-row items-center gap-3.5">
-                <View className="h-[84px] w-[76px] items-center justify-center rounded-[16px] bg-brand-50 border border-brand-100 px-1">
-                  <AppIcon name="calendar" size={18} color={theme.colors.brand} />
-                  <Text className="mt-1 text-center font-alexandria-bold text-[11px] text-ink-primary">
-                    {formatDate(item.visitDate)}
+              <View className="flex-row">
+                {/* Soft date rail */}
+                <View
+                  className="w-[92px] items-center justify-center px-2 py-5"
+                  style={{
+                    backgroundColor: theme.dark
+                      ? "rgba(23,128,176,0.18)"
+                      : "rgba(232,244,250,0.95)",
+                    borderRightWidth: 1,
+                    borderRightColor: theme.dark
+                      ? "rgba(75,175,212,0.14)"
+                      : "rgba(199,228,242,0.8)",
+                  }}
+                >
+                  <Text className="font-alexandria-bold text-[24px] text-brand">
+                    {new Date(item.visitDate).getDate()}
                   </Text>
-                  <Text className="mt-0.5 font-alexandria-bold text-[10px] text-brand">
-                    {formatTime(item.fromTime)}
+                  <Text className="mt-0.5 font-alexandria-semibold text-[10px] uppercase text-ink-secondary">
+                    {new Date(item.visitDate).toLocaleDateString(undefined, {
+                      month: "short",
+                    })}
                   </Text>
+                  <View
+                    className="mt-3 rounded-full px-2.5 py-1"
+                    style={{
+                      backgroundColor: theme.dark
+                        ? "rgba(14,28,40,0.7)"
+                        : "rgba(255,255,255,0.9)",
+                    }}
+                  >
+                    <Text className="font-alexandria-bold text-[10px] text-brand">
+                      {formatTime(item.fromTime)}
+                    </Text>
+                  </View>
                 </View>
-                <View className="flex-1 gap-1">
-                  <Text className="font-alexandria-bold text-[15px] text-ink-primary" numberOfLines={1}>
-                    {item.doctorName}
-                  </Text>
+
+                <View className="flex-1 gap-1.5 px-4 py-4">
+                  <View className="flex-row items-start justify-between gap-2">
+                    <Text
+                      className="flex-1 font-alexandria-bold text-[15px] text-ink-primary"
+                      numberOfLines={1}
+                    >
+                      {item.doctorName}
+                    </Text>
+                    <AppIcon
+                      name={rtl ? "chevronLeft" : "chevronRight"}
+                      size={16}
+                      color={theme.colors.muted}
+                    />
+                  </View>
                   <Text className="font-alexandria-medium text-[12px] text-ink-secondary">
                     {item.specialtyName}
                   </Text>
-                  <View className="flex-row items-center gap-1.5 mt-0.5">
+                  <View className="mt-0.5 flex-row items-center gap-1.5">
                     <AppIcon name="mapPin" size={13} color={theme.colors.muted} />
                     <Text
                       className="flex-1 font-alexandria text-[11px] text-ink-secondary"
@@ -87,7 +123,7 @@ export default function ReservationsScreen() {
                       {item.branchName}
                     </Text>
                   </View>
-                  <View className="mt-1 flex-row items-center justify-between">
+                  <View className="mt-2.5 flex-row items-center justify-between">
                     <StatusBadge
                       text={item.statusName}
                       tone={
@@ -95,7 +131,7 @@ export default function ReservationsScreen() {
                           ? "danger"
                           : scope === "past"
                             ? "neutral"
-                            : "success"
+                            : "info"
                       }
                     />
                     <Text className="font-alexandria-bold text-[10px] text-ink-muted">
@@ -103,7 +139,6 @@ export default function ReservationsScreen() {
                     </Text>
                   </View>
                 </View>
-                <AppIcon name={rtl ? "chevronLeft" : "chevronRight"} size={16} color={theme.colors.muted} />
               </View>
             </Surface>
           );

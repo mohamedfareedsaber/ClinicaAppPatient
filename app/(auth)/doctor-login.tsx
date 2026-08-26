@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { AppIcon } from '@/components/AppIcon';
 import { useAppFeedback } from '@/components/AppFeedback';
 import { BrandMark } from '@/components/BrandLoader';
 import { PrimaryButton, Screen, Surface } from '@/components/ui';
+import { doctorPortalEnabled } from '@/config/development';
 import { doctorDemoCredentialsHint } from '@/doctor-demo/auth';
 import { useI18n } from '@/i18n';
 import { useDoctorSessionStore } from '@/store/doctor-session';
@@ -21,6 +22,10 @@ export default function DoctorLoginScreen() {
   const [username, setUsername] = useState('doctor');
   const [password, setPassword] = useState('123456');
   const [busy, setBusy] = useState(false);
+
+  if (!doctorPortalEnabled) {
+    return <Redirect href="/(auth)/login" />;
+  }
 
   const submit = async () => {
     if (busy) return;

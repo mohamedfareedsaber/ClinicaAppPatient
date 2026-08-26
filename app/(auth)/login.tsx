@@ -26,7 +26,7 @@ import { AppIcon } from "@/components/AppIcon";
 import { useAppFeedback } from "@/components/AppFeedback";
 import { BrandMark } from "@/components/BrandLoader";
 import { ConnectivityBanner } from "@/components/ui";
-import { developmentToolsEnabled } from "@/config/development";
+import { developmentToolsEnabled, doctorPortalEnabled } from "@/config/development";
 import { useI18n } from "@/i18n";
 import { apiMessage } from "@/lib/apiMessage";
 import { extractPatientCode } from "@/lib/patient-code";
@@ -434,17 +434,19 @@ export default function LoginScreen() {
                 </Pressable>
               </View>
 
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("doctorPortalLink")}
-                onPress={() => router.push("/(auth)/doctor-login")}>
-                <View className="mt-4 min-h-[48px] flex-row items-center justify-center gap-2 rounded-2xl border border-brand-200 bg-brand-50 px-4">
-                  <AppIcon name="user" size={18} color={theme.colors.brand} />
-                  <Text className="font-alexandria-semibold text-[13px] text-brand">
-                    {t("doctorPortalLink")}
-                  </Text>
-                </View>
-              </Pressable>
+              {doctorPortalEnabled ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("doctorPortalLink")}
+                  onPress={() => router.push("/(auth)/doctor-login")}>
+                  <View className="mt-4 min-h-[48px] flex-row items-center justify-center gap-2 rounded-2xl border border-brand-200 bg-brand-50 px-4">
+                    <AppIcon name="user" size={18} color={theme.colors.brand} />
+                    <Text className="font-alexandria-semibold text-[13px] text-brand">
+                      {t("doctorPortalLink")}
+                    </Text>
+                  </View>
+                </Pressable>
+              ) : null}
 
               <View className="mt-5 items-center">
                 <View className="flex-row items-center gap-2">

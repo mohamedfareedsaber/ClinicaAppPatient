@@ -25,12 +25,13 @@ import { AppIcon, type AppIconName } from '@/components/AppIcon';
 import { BrandMark } from '@/components/BrandLoader';
 import { PersistentBottomNav } from '@/components/BottomTabBar';
 import { DoctorBottomTabBar } from '@/components/DoctorBottomTabBar';
+import { doctorPortalEnabled } from '@/config/development';
 import { useI18n } from '@/i18n';
 import { apiMessage } from '@/lib/apiMessage';
 import { initials } from '@/lib/format';
 import { useDoctorSessionStore } from '@/store/doctor-session';
 import { useSessionStore } from '@/store/session';
-import { MA3N, useAppTheme } from '@/theme';
+import { MA3N, glassShadow, useAppTheme } from '@/theme';
 
 export function Screen({
   children,
@@ -53,12 +54,12 @@ export function Screen({
     (state) => state.identityConfirmationPending
   );
   const doctorProfile = useDoctorSessionStore((state) => state.profile);
-  const showDoctorBottomNav = Boolean(doctorProfile);
+  const showDoctorBottomNav = doctorPortalEnabled && Boolean(doctorProfile);
   const showPatientBottomNav = Boolean(
-    accessToken && !identityConfirmationPending && !doctorProfile
+    accessToken && !identityConfirmationPending && !(doctorPortalEnabled && doctorProfile)
   );
   const content = (
-    <View className={`px-5 ${scroll ? 'pb-6' : 'flex-1 pb-3'} ${contentClassName}`}>
+    <View className={`px-5 ${scroll ? 'pb-8' : 'flex-1 pb-3'} ${contentClassName}`}>
       <SignatureBackdrop />
       {children}
     </View>
@@ -117,10 +118,32 @@ export function ConnectivityBanner() {
 }
 
 export function SignatureBackdrop() {
+  const theme = useAppTheme();
   return (
     <View pointerEvents="none" className="absolute inset-0 overflow-hidden">
-      <View className="absolute -right-32 -top-36 h-96 w-96 rounded-full bg-brand-100/40" />
-      <View className="absolute -left-28 top-64 h-72 w-72 rounded-full bg-clinical-100/30" />
+      <LinearGradient
+        colors={
+          theme.dark
+            ? ['rgba(12,52,78,0.55)', 'transparent']
+            : ['rgba(232,244,250,0.95)', 'transparent']
+        }
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 0.45 }}
+        style={StyleSheet.absoluteFillObject}
+      />
+      {/* Soft misty teal orbs — cool brand mist, not green */}
+      <View
+        className="absolute -right-28 -top-32 h-80 w-80 rounded-full"
+        style={{ backgroundColor: theme.dark ? 'rgba(23,128,176,0.18)' : 'rgba(23,128,176,0.12)' }}
+      />
+      <View
+        className="absolute -left-24 top-[42%] h-64 w-64 rounded-full"
+        style={{ backgroundColor: theme.dark ? 'rgba(43,150,196,0.14)' : 'rgba(167,212,232,0.45)' }}
+      />
+      <View
+        className="absolute -right-8 bottom-[12%] h-40 w-40 rounded-full"
+        style={{ backgroundColor: theme.dark ? 'rgba(6,49,91,0.35)' : 'rgba(232,244,250,0.7)' }}
+      />
     </View>
   );
 }
@@ -135,16 +158,29 @@ export function ClinicHero({
     <LinearGradient
       colors={
         theme.dark
-          ? ['#0A84FF', '#0056B3', '#003A78']
-          : ['#007AFF', '#0056B3', '#004085']
+          ? [MA3N.navy, '#0A4A73', '#1780B0']
+          : [MA3N.navy, '#0F6A96', MA3N.blue]
       }
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      className={`relative overflow-hidden rounded-[24px] p-5.5 shadow-md ${className}`}
-      style={style}>
+      className={`relative overflow-hidden rounded-card p-5 ${className}`}
+      style={[
+        {
+          shadowColor: MA3N.navy,
+          shadowOffset: { width: 0, height: 14 },
+          shadowOpacity: theme.dark ? 0.5 : 0.2,
+          shadowRadius: 28,
+          elevation: 8
+        },
+        style
+      ]}>
       <View
         pointerEvents="none"
-        className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[20px] border-white/10"
+        className="absolute -right-10 -top-14 h-44 w-44 rounded-full border-[18px] border-white/10"
+      />
+      <View
+        pointerEvents="none"
+        className="absolute -bottom-16 -left-8 h-36 w-36 rounded-full bg-white/5"
       />
       {children}
     </LinearGradient>
@@ -164,31 +200,40 @@ export function AppHeader({
 }) {
   const { rtl, t } = useI18n();
   return (
-    <View className="relative z-10 min-h-[64px] flex-row items-center justify-between pb-3 pt-1">
-      {back ? (
-        <View className="w-11">
+    <View className="relative z-10 min-h-[68px] flex-row items-center justify-between pb-4 pt-1">
+      <View className="z-10 w-12 items-start">
+        {back ? (
           <IconButton
             icon={rtl ? 'arrowRight' : 'arrowLeft'}
             label={t('back')}
             onPress={() => router.back()}
             variant="surface"
           />
-        </View>
-      ) : (
-        <BrandMark size={40} radius={12} />
-      )}
-      <View className={`flex-1 px-3 ${rtl ? 'items-end' : 'items-start'}`}>
-        <Text className="font-alexandria-bold text-[24px] leading-8 text-ink-primary" numberOfLines={1}>
+        ) : (
+          <BrandMark size={44} radius={22} />
+        )}
+      </View>
+      <View className="absolute inset-x-14 items-center justify-center pb-4 pt-1">
+        <Text
+          className="text-center font-alexandria-bold text-title text-ink-primary"
+          numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text className="mt-0.5 font-alexandria-medium text-[12px] text-ink-secondary" numberOfLines={1}>
+          <Text
+            className="mt-0.5 text-center font-alexandria-medium text-caption text-ink-secondary"
+            numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      <View className="min-w-11 items-end">
-        {right ?? (back ? <BrandMark size={34} radius={10} /> : null)}
+      <View className="z-10 min-w-12 items-end">
+        {right ??
+          (back ? (
+            <BrandMark size={36} radius={18} />
+          ) : (
+            <View className="h-11 w-11" />
+          ))}
       </View>
     </View>
   );
@@ -207,13 +252,11 @@ export function Surface({
   const theme = useAppTheme();
   const content = (
     <View
-      className={`rounded-[22px] border border-line/60 bg-surface p-4.5 ${className}`}
+      className={`rounded-card border p-5 ${className}`}
       style={{
-        shadowColor: theme.dark ? '#000000' : '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: theme.dark ? 0.3 : 0.03,
-        shadowRadius: 8,
-        elevation: 1
+        backgroundColor: theme.colors.glass,
+        borderColor: theme.dark ? 'rgba(75,175,212,0.16)' : 'rgba(255,255,255,0.88)',
+        ...glassShadow(theme.dark)
       }}>
       {children}
     </View>
@@ -228,7 +271,7 @@ export function Surface({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}>
       {({ pressed }) => (
-        <Animated.View style={{ opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }}>
+        <Animated.View style={{ opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }}>
           {content}
         </Animated.View>
       )}
@@ -369,8 +412,13 @@ export function IconButton({
       : variant === 'ghost'
         ? { backgroundColor: 'transparent', borderColor: 'transparent' }
         : {
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.dark ? theme.colors.line : 'rgba(229,229,234,0.6)'
+            backgroundColor: theme.dark ? 'rgba(14,28,40,0.85)' : 'rgba(255,255,255,0.82)',
+            borderColor: theme.dark ? 'rgba(75,175,212,0.2)' : 'rgba(255,255,255,0.9)',
+            shadowColor: theme.dark ? '#000' : MA3N.navy,
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: theme.dark ? 0.3 : 0.06,
+            shadowRadius: 10,
+            elevation: 2
           };
   return (
     <Pressable
@@ -393,12 +441,27 @@ export function IconButton({
 }
 
 export function InitialAvatar({ name, size = 48 }: { name?: string; size?: number }) {
+  const theme = useAppTheme();
   return (
-    <View
-      className="items-center justify-center rounded-full border border-brand-100 bg-brand-50"
-      style={{ width: size, height: size }}>
-      <Text className="font-alexandria-bold text-[18px] text-brand">{initials(name)}</Text>
-    </View>
+    <LinearGradient
+      colors={theme.dark ? ['#0A4A73', '#1780B0'] : ['#E8F4FA', '#C7E4F2']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1.5,
+        borderColor: theme.dark ? 'rgba(75,175,212,0.35)' : 'rgba(23,128,176,0.2)'
+      }}>
+      <Text
+        className="font-alexandria-bold text-brand"
+        style={{ fontSize: Math.max(13, size * 0.36), color: theme.colors.brand }}>
+        {initials(name)}
+      </Text>
+    </LinearGradient>
   );
 }
 
@@ -409,24 +472,31 @@ export function StatusBadge({
   text?: string;
   tone?: 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 }) {
-  const palette = {
-    info: 'bg-brand-50 text-brand border-brand-100',
-    success: 'bg-clinical-50 text-clinical-700 border-clinical-100',
-    warning: 'bg-warning-50 text-warning-700 border-warning-100',
-    danger: 'bg-danger-50 text-danger border-danger-100',
-    neutral: 'bg-elevated text-ink-secondary border-line'
-  }[tone] ?? 'bg-brand-50 text-brand border-brand-100';
-  const dotColor = {
+  const shell = {
+    info: 'bg-brand-50 border-brand-100',
+    success: 'bg-clinical-50 border-clinical-100',
+    warning: 'bg-warning-50 border-warning-100',
+    danger: 'bg-danger-50 border-danger-100',
+    neutral: 'bg-elevated border-line'
+  }[tone];
+  const label = {
+    info: 'text-brand',
+    success: 'text-clinical-700',
+    warning: 'text-warning-700',
+    danger: 'text-danger',
+    neutral: 'text-ink-secondary'
+  }[tone];
+  const dot = {
     info: 'bg-brand',
     success: 'bg-clinical-500',
     warning: 'bg-warning',
     danger: 'bg-danger',
     neutral: 'bg-ink-muted'
-  }[tone] ?? 'bg-brand';
+  }[tone];
   return (
-    <View className={`self-start flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${palette.split(' ')[0]} ${palette.split(' ')[2]}`}>
-      <View className={`h-2 w-2 rounded-full ${dotColor}`} />
-      <Text className={`font-alexandria-semibold text-[11px] ${palette.split(' ')[1]}`}>{text || '—'}</Text>
+    <View className={`self-start flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${shell}`}>
+      <View className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      <Text className={`font-alexandria-semibold text-[11px] ${label}`}>{text || '—'}</Text>
     </View>
   );
 }
@@ -448,7 +518,10 @@ export function FormField({
   return (
     <View className="gap-1.5">
       {label ? <Text className="font-alexandria-medium text-[12px] text-ink-secondary">{label}</Text> : null}
-      <View className={`min-h-[50px] flex-row items-center gap-2.5 rounded-[16px] border bg-surface px-4 ${error ? 'border-danger' : 'border-line/70'}`}>
+      <View className={`min-h-[54px] flex-row items-center gap-2.5 rounded-control border px-4 ${error ? 'border-danger' : 'border-line/50'}`}
+        style={{
+          backgroundColor: theme.colors.glass
+        }}>
         {icon ? <AppIcon name={icon} size={19} color={theme.colors.iconMuted} /> : null}
         <TextInput
           {...props}
@@ -473,8 +546,8 @@ export function SectionHeading({
   action?: ReactNode;
 }) {
   return (
-    <View className="flex-row items-center justify-between my-1">
-      <Text className="font-alexandria-bold text-[20px] text-ink-primary">{title}</Text>
+    <View className="mb-2 mt-2 flex-row items-center justify-between px-0.5">
+      <Text className="font-alexandria-bold text-headline text-ink-primary">{title}</Text>
       {action}
     </View>
   );
@@ -495,28 +568,50 @@ export function PastelStat({
 }) {
   const theme = useAppTheme();
   const palette = {
-    mint: { iconBg: 'bg-clinical-500', iconColor: '#FFFFFF' },
-    sky: { iconBg: 'bg-brand', iconColor: '#FFFFFF' },
-    peach: { iconBg: 'bg-warning', iconColor: '#FFFFFF' },
-    mist: { iconBg: 'bg-danger', iconColor: '#FFFFFF' }
+    mint: {
+      iconBg: theme.dark ? 'rgba(23,128,176,0.22)' : '#E8F4FA',
+      iconColor: theme.colors.brand,
+      ring: theme.dark ? 'rgba(75,175,212,0.28)' : 'rgba(23,128,176,0.16)'
+    },
+    sky: {
+      iconBg: theme.dark ? 'rgba(43,150,196,0.22)' : '#EAF6FB',
+      iconColor: theme.dark ? '#4BAFD4' : MA3N.teal,
+      ring: theme.dark ? 'rgba(75,175,212,0.28)' : 'rgba(43,150,196,0.18)'
+    },
+    peach: {
+      iconBg: theme.dark ? '#4A3010' : '#FFF7EB',
+      iconColor: theme.colors.warning,
+      ring: theme.dark ? 'rgba(255,176,60,0.25)' : 'rgba(230,150,40,0.18)'
+    },
+    mist: {
+      iconBg: theme.dark ? '#1A3050' : '#EEF2F8',
+      iconColor: theme.dark ? '#8EB4D4' : '#4A6378',
+      ring: theme.dark ? 'rgba(142,180,212,0.25)' : 'rgba(74,99,120,0.14)'
+    }
   }[tone];
   const inner = (
-    <View className="min-h-[124px] justify-between rounded-[22px] border border-line/60 bg-surface p-4">
-      <View className="flex-row items-center justify-between">
-        <View className={`h-9 w-9 items-center justify-center rounded-[12px] ${palette.iconBg}`}>
-          <AppIcon name={icon} size={18} color={palette.iconColor} />
-        </View>
-        {value !== undefined ? (
-          <Text className="font-alexandria-bold text-[26px] text-ink-primary">{value}</Text>
-        ) : null}
+    <View
+      className="min-h-[128px] items-center justify-center rounded-card border px-3 py-4"
+      style={{
+        backgroundColor: theme.colors.glass,
+        borderColor: theme.dark ? 'rgba(75,175,212,0.14)' : 'rgba(255,255,255,0.7)',
+        ...glassShadow(theme.dark)
+      }}>
+      <View
+        className="h-12 w-12 items-center justify-center rounded-full"
+        style={{ backgroundColor: palette.iconBg, borderWidth: 1, borderColor: palette.ring }}>
+        <AppIcon name={icon} size={20} color={palette.iconColor} />
       </View>
-      <View className="mt-3">
-        <Text
-          className="font-alexandria-semibold text-[13px] text-ink-primary"
-          numberOfLines={2}>
-          {label}
+      <Text
+        className="mt-3 text-center font-alexandria-medium text-[12px] text-ink-secondary"
+        numberOfLines={2}>
+        {label}
+      </Text>
+      {value !== undefined ? (
+        <Text className="mt-1.5 text-center font-alexandria-bold text-[24px] text-ink-primary">
+          {value}
         </Text>
-      </View>
+      ) : null}
     </View>
   );
   if (!onPress) return <View className="flex-1">{inner}</View>;
@@ -530,7 +625,7 @@ export function PastelStat({
       accessibilityRole="button"
       accessibilityLabel={label}>
       {({ pressed }) => (
-        <Animated.View style={{ opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }}>
+        <Animated.View style={{ opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }}>
           {inner}
         </Animated.View>
       )}
@@ -551,7 +646,13 @@ export function SegmentedControl<T extends string>({
 }) {
   const theme = useAppTheme();
   return (
-    <View className={`flex-row rounded-[16px] bg-muted/70 p-1 ${className}`}>
+    <View
+      className={`flex-row rounded-full p-1.5 ${className}`}
+      style={{
+        backgroundColor: theme.dark ? 'rgba(32,52,70,0.65)' : 'rgba(226,236,243,0.65)',
+        borderWidth: 1,
+        borderColor: theme.dark ? 'rgba(75,175,212,0.12)' : 'rgba(255,255,255,0.6)'
+      }}>
       {options.map((item) => {
         const selected = value === item.value;
         return (
@@ -562,19 +663,16 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected }}
             onPress={() => onChange(item.value)}>
             <View
-              className={`min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-[12px] ${
-                selected ? 'bg-surface' : 'bg-transparent'
-              }`}
+              className="min-h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full"
               style={
                 selected
                   ? {
-                      shadowColor: '#000000',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: theme.dark ? 0.3 : 0.08,
-                      shadowRadius: 6,
+                      backgroundColor: theme.colors.glass,
+                      ...glassShadow(theme.dark),
+                      shadowRadius: 12,
                       elevation: 2
                     }
-                  : undefined
+                  : { backgroundColor: 'transparent' }
               }>
               {item.icon ? (
                 <AppIcon
@@ -599,20 +697,42 @@ export function SegmentedControl<T extends string>({
 
 export function BookingStepper({ step }: { step: 1 | 2 | 3 | 4 }) {
   const { t } = useI18n();
+  const theme = useAppTheme();
   const labels = [t('doctor'), t('branch'), t('appointment'), t('confirmation')];
   return (
-    <View className="mb-5 rounded-[20px] border border-line bg-surface px-4 py-3.5">
+    <View
+      className="mb-5 rounded-card border px-5 py-4"
+      style={{
+        backgroundColor: theme.colors.glass,
+        borderColor: theme.dark ? 'rgba(75,175,212,0.16)' : 'rgba(255,255,255,0.85)',
+        ...glassShadow(theme.dark)
+      }}>
       <View className="flex-row items-center justify-between">
-        <Text className="font-alexandria-semibold text-[12px] text-accent">{labels[step - 1]}</Text>
-        <Text className="font-alexandria-bold text-[11px] text-ink-muted">{step} / 4</Text>
+        <Text className="font-alexandria-semibold text-caption text-accent">{labels[step - 1]}</Text>
+        <Text className="font-alexandria-bold text-micro text-ink-muted">{step} / 4</Text>
       </View>
-      <View className="mt-3 h-1.5 flex-row overflow-hidden rounded-full bg-muted">
-        {labels.map((label, index) => (
-          <View
-            key={label}
-            className={`mr-1 flex-1 rounded-full ${index < step ? 'bg-brand-600' : 'bg-transparent'}`}
-          />
-        ))}
+      <View className="mt-3.5 flex-row items-center gap-2">
+        {labels.map((label, index) => {
+          const done = index < step;
+          const current = index === step - 1;
+          return (
+            <View key={label} className="flex-1 items-center gap-1.5">
+              <View
+                className={`h-1.5 w-full rounded-full ${done ? 'bg-brand' : 'bg-muted'}`}
+                style={
+                  current
+                    ? {
+                        shadowColor: theme.colors.brand,
+                        shadowOffset: { width: 0, height: 0 },
+                        shadowOpacity: 0.45,
+                        shadowRadius: 4
+                      }
+                    : undefined
+                }
+              />
+            </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -670,8 +790,8 @@ export function StateView({
   if (empty) {
     return (
       <View className="flex-1 items-center justify-center gap-3 px-8 py-16">
-        <View className="h-16 w-16 items-center justify-center rounded-bubble bg-brand-50">
-          <AppIcon name="folder" size={28} />
+        <View className="h-20 w-20 items-center justify-center rounded-bubble border border-brand-100 bg-brand-50">
+          <AppIcon name="folder" size={30} color={theme.colors.brand} />
         </View>
         <Text className="text-center font-alexandria-semibold text-[15px] text-ink-primary">
           {emptyText ?? t('empty')}
@@ -726,14 +846,14 @@ export function TimelineStep({
 
 const styles = StyleSheet.create({
   primaryButton: {
-    minHeight: 52,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 16,
+    borderRadius: 999,
     borderWidth: 1,
-    paddingHorizontal: 20
+    paddingHorizontal: 24
   },
   primaryButtonText: {
     fontFamily: 'AlexandriaBold',
@@ -758,7 +878,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 999,
-    backgroundColor: '#FF2D55',
+    backgroundColor: '#DC4052',
     paddingHorizontal: 4
   },
   iconBadgeText: {

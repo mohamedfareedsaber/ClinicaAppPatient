@@ -48,7 +48,7 @@ export function PagedFlatList<T>({
       data={query.items}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
-      ItemSeparatorComponent={() => <View className="h-2.5" />}
+      ItemSeparatorComponent={() => <View className="h-3.5" />}
       ListEmptyComponent={<StateView empty />}
       ListFooterComponent={
         query.items.length ? (

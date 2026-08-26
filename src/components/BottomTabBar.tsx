@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppIcon, type AppIconName } from "@/components/AppIcon";
 import { useI18n } from "@/i18n";
-import { useAppTheme } from "@/theme";
+import { MA3N, useAppTheme } from "@/theme";
 
 function TabItem({
   label,
@@ -65,12 +65,18 @@ function TabItem({
             styles.iconWrap,
             selected
               ? {
-                  backgroundColor: theme.colors.brand,
+                  backgroundColor: theme.dark
+                    ? "rgba(75,175,212,0.28)"
+                    : "rgba(232,244,250,0.95)",
+                  borderWidth: 1,
+                  borderColor: theme.dark
+                    ? "rgba(75,175,212,0.35)"
+                    : "rgba(23,128,176,0.18)",
                   shadowColor: theme.colors.brand,
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.35,
-                  shadowRadius: 4,
-                  elevation: 3,
+                  shadowOffset: { width: 0, height: 4 },
+                  shadowOpacity: 0.18,
+                  shadowRadius: 8,
+                  elevation: 2,
                 }
               : styles.iconWrapIdle,
           ]}
@@ -79,7 +85,7 @@ function TabItem({
             name={icon}
             size={20}
             filled={selected}
-            color={selected ? "#FFFFFF" : theme.colors.iconMuted}
+            color={selected ? theme.colors.brand : theme.colors.iconMuted}
           />
         </View>
         <Text
@@ -144,15 +150,17 @@ export function PersistentBottomNav() {
 
   return (
     <View
-      style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 8) }]}
+      style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 10) }]}
     >
       <View
         style={[
           styles.dock,
           {
-            backgroundColor: theme.colors.surface,
-            borderColor: theme.dark ? theme.colors.line : "rgba(229,229,234,0.6)",
-            shadowOpacity: theme.dark ? 0.35 : 0.08,
+            backgroundColor: theme.colors.glass,
+            borderColor: theme.dark
+              ? "rgba(75,175,212,0.18)"
+              : "rgba(255,255,255,0.9)",
+            shadowOpacity: theme.dark ? 0.4 : 0.1,
           },
         ]}
       >
@@ -176,20 +184,20 @@ export function PersistentBottomNav() {
 const styles = StyleSheet.create({
   outer: {
     backgroundColor: "transparent",
-    paddingHorizontal: 16,
-    paddingTop: 4,
+    paddingHorizontal: 18,
+    paddingTop: 6,
   },
   dock: {
-    height: 68,
+    height: 74,
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 24,
+    borderRadius: 32,
     borderWidth: 1,
-    paddingHorizontal: 8,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 16,
-    elevation: 10,
+    paddingHorizontal: 10,
+    shadowColor: MA3N.navy,
+    shadowOffset: { width: 0, height: 12 },
+    shadowRadius: 28,
+    elevation: 14,
   },
   tabItem: {
     minHeight: 56,
@@ -202,13 +210,13 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 14,
+    borderRadius: 999,
   },
   iconWrapIdle: {
     backgroundColor: "transparent",
   },
   tabLabel: {
-    marginTop: 4,
+    marginTop: 5,
     fontFamily: "AlexandriaBold",
     fontSize: 10,
   },

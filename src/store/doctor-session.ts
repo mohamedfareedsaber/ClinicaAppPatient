@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
+import { doctorPortalEnabled } from '@/config/development';
 import { verifyDoctorCredentials, type DoctorPortalProfile } from '@/doctor-demo/auth';
 
 const STORAGE_KEY = 'ma3n_doctor_demo_session_v1';
@@ -18,6 +19,11 @@ export const useDoctorSessionStore = create<DoctorSessionState>((set) => ({
   profile: null,
 
   hydrate: async () => {
+    if (!doctorPortalEnabled) {
+      await AsyncStorage.removeItem(STORAGE_KEY);
+      set({ profile: null, hydrated: true });
+      return;
+    }
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -32,6 +38,7 @@ export const useDoctorSessionStore = create<DoctorSessionState>((set) => ({
   },
 
   login: async (username, password) => {
+    if (!doctorPortalEnabled) return false;
     const profile = verifyDoctorCredentials(username, password);
     if (!profile) return false;
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
